@@ -1,5 +1,7 @@
 # Rust Engineer Skill — Türkçe
 
+![Rust Engineer Skill — native Rust verification for AI coding agents](docs/images/rust-engineer.svg)
+
 **Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI ve OpenClaw için Rust odaklı yapay zekâ geliştirme becerisi.**
 
 Ajanın yalnızca kod yazmasını değil, gerçek işlevleri tamamlamasını ve test kanıtlarını sunmasını hedefler. Ajan işi yürütür; Rust CLI gerçek doğrulama komutlarını çalıştırır ve başarısız kontrollerde sıfırdan farklı çıkış kodu döndürür.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Rust Engineer Skill — Evidence before delivery</title>
+<desc id="desc">Native Rust engineering for AI coding agents, with tests, formal proofs and security checks.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#121b29"/><stop offset="1" stop-color="#080c13"/></linearGradient>
+<linearGradient id="metal" x2="1" y2="1"><stop stop-color="#ffbf8a"/><stop offset=".48" stop-color="#f28d55"/><stop offset="1" stop-color="#b94d2a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#f28d55" stop-opacity=".2"/><stop offset="1" stop-color="#f28d55" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8b9ab1" stroke-opacity=".075"/></pattern>
+</defs>
+<rect width="1200" height="630" rx="24" fill="url(#bg)"/>
+<rect width="1200" height="630" rx="24" fill="url(#grid)"/>
+<circle cx="929" cy="275" r="270" fill="url(#glow)"/>
+<rect x="20" y="20" width="1160" height="590" rx="18" fill="none" stroke="#8390a3" stroke-opacity=".22"/>
+<path d="M48 76V48h28M1124 48h28v28M48 554v28h28M1124 582h28v-28" fill="none" stroke="#ed8d5a" stroke-width="2"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="64" y="81" fill="#f0a675" font-size="16" font-weight="700" letter-spacing="4">KEYGEN LTD / OPEN SOURCE</text>
+<text x="64" y="200" fill="#f6f7fa" font-size="81" font-weight="800" letter-spacing="-3">RUST</text>
+<text x="64" y="284" fill="#f6f7fa" font-size="76" font-weight="800" letter-spacing="-3">ENGINEER</text>
+<text x="64" y="366" fill="url(#metal)" font-size="76" font-weight="800" letter-spacing="-3">SKILL.</text>
+<text x="68" y="421" fill="#b9c6d6" font-size="26">Evidence before delivery.</text>
+<text x="68" y="459" fill="#879ab0" font-size="18">Formal proofs · Mutation tests · Security checks</text>
+<path d="M68 489H1132" stroke="#677b92" stroke-opacity=".45"/>
+<text x="68" y="530" fill="#f5f7fa" font-size="21" font-weight="700">48 agent installation targets</text>
+<text x="68" y="561" fill="#a4b2c4" font-size="16">Codex / Claude Code / DeepSeek / Cursor / Hermes / Antigravity</text>
+<rect x="916" y="514" width="216" height="43" rx="7" fill="#132d29" stroke="#5bbfa3" stroke-opacity=".65"/>
+<circle cx="938" cy="535" r="5" fill="#69d6b2"/>
+<text x="952" y="541" font-size="15" font-weight="700" letter-spacing="1.2" fill="#a0ecd2">NO NODE.JS</text>
+</g>
+<g transform="translate(914 270)">
+<circle r="193" fill="none" stroke="#62758f" stroke-opacity=".3" stroke-dasharray="3 10"/>
+<circle r="170" fill="none" stroke="#df8a58" stroke-opacity=".3" stroke-width="1.5"/>
+<path d="M-192 0H-167M167 0H192M0 -192V-167M0 167V192" stroke="#e48a57" stroke-width="2"/>
+<g fill="url(#metal)"><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(0)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(30)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(60)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(90)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(120)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(150)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(180)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(210)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(240)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(270)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(300)"/><rect x="-19" y="-153" width="38" height="43" rx="5" transform="rotate(330)"/><circle r="130"/></g>
+<circle r="103" fill="#111923" stroke="#ffc396" stroke-opacity=".7" stroke-width="2"/>
+<path d="M0 -74L64 -48V3C64 41 37 67 0 86C-37 67 -64 41 -64 3V-48Z" fill="#1a2836" stroke="#ef9d6c" stroke-width="3"/>
+<path d="M-32 5L-9 28L38 -22" fill="none" stroke="#8ee5c4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-145" cy="-115" r="4" fill="#f8a875"/><circle cx="150" cy="116" r="4" fill="#f8a875"/>
+</g>
+</svg>

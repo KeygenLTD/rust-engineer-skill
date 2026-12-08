@@ -1,5 +1,7 @@
 # Rust Engineer Skill
 
+![Rust Engineer Skill — native Rust verification for AI coding agents](docs/images/rust-engineer.svg)
+
 **Native Rust engineering. No Node.js runtime. Evidence before delivery.**
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
