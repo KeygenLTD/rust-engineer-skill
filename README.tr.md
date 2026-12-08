@@ -36,6 +36,10 @@ Ajanı yeniden başlatın veya beceri listesini yenileyin. Codex'te desteklenen 
 
 **Örnek istem:** Rust Engineer Skill kullanarak bu projeye gerçek kimlik doğrulaması ekle. Yetkisiz erişim ve oturum iptalini test et, Kani ile ilgili değişmezleri doğrula, mutasyon ve uçtan uca testleri çalıştır; kanıt olmadan tamamlandı deme.
 
+## 48 ajan için kurulum hedefi
+
+Ek hedefler: Kimi Code CLI, Cline, Windsurf, Roo Code, Kilo Code, Kiro CLI, JetBrains Junie, Amp, Replit, Zed, Warp, Continue, Goose, OpenHands, Factory Droid, Devin for Terminal, Trae, Augment, MiniMax Code, Mistral Vibe, Qoder, Crush, Tabnine CLI, IBM Bob, AiderDesk, CodeBuddy, Deep Agents, Rovo Dev, iFlow CLI, Zencoder / Zenflow, Neovate, Command Code, CodeArts Agent, Sarvam Code. [Tüm yeni kurulum komutları](docs/agents.md#additional-native-installation-targets) veya `rust-engineer agents`. Ortak dizin hedefi sayıya dahil değildir. Canlı ajan oturumları değil, yerel kurulum hedefleri sayılmaktadır.
+
 ## Doğrulama
 
 - Cargo fmt, check, Clippy ve test.

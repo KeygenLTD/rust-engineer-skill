@@ -36,6 +36,10 @@ Example prompt:
 
 The native installer writes a real SKILL.md file to the selected agent directory, without Node.js. It does not install or launch the agent, provision API access, or automatically verify the agent has discovered the skill. See [agent paths and upstream documentation](docs/agents.md). DeepSeek Harness Desktop uses the `deepseek` target; DeepSeek-TUI uses the separate `deepseek-tui` target. File installation and preservation are covered by automated tests; actual agent sessions and host-specific invocation have not yet been tested end to end.
 
+### 48 agent installation targets
+
+Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code, Kilo Code, Kiro CLI, JetBrains Junie, Amp, Replit, Zed, Warp, Continue, Goose, OpenHands, Factory Droid, Devin for Terminal, Trae, Augment, MiniMax Code, Mistral Vibe, Qoder, Crush, Tabnine CLI, IBM Bob, AiderDesk, CodeBuddy, Deep Agents, Rovo Dev, iFlow CLI, Zencoder / Zenflow, Neovate, Command Code, CodeArts Agent, Sarvam Code. See the [complete agent list and install commands](docs/agents.md#additional-native-installation-targets), or run `rust-engineer agents`. The count excludes the generic shared-directory target; it describes installer targets, not independently validated live agent integrations.
+
 ## What the skill does
 
 1. Reads the project and derives acceptance criteria from your prompt.

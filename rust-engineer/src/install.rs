@@ -6,8 +6,8 @@ const SKILL: &str = include_str!("../../rust-skill/SKILL.md");
 
 fn location(agent: &str) -> Result<&'static str> {
     match agent {
-        "agents" => Ok(".agents/skills"),
-        "claude" => Ok(".claude/skills"),
+        "agents" | "universal" => Ok(".agents/skills"),
+        "claude" | "claude-code" => Ok(".claude/skills"),
         "codex" => Ok(".codex/skills"),
         "cursor" => Ok(".cursor/skills"),
         "grok" => Ok(".grok/skills"),
@@ -21,8 +21,48 @@ fn location(agent: &str) -> Result<&'static str> {
         "qwen" | "qwen-code" => Ok(".qwen/skills"),
         "copilot" | "github-copilot" => Ok(".copilot/skills"),
         "openclaw" => Ok(".openclaw/skills"),
-        _ => Err("unknown agent: use agents, claude, codex, cursor, grok, opencode, pi, deepseek, deepseek-tui, hermes, antigravity, gemini, qwen, copilot or openclaw".into()),
+        "kimi" | "kimi-code-cli" | "kimi-cli" => Ok(".agents/skills"),
+        "cline" => Ok(".agents/skills"),
+        "windsurf" => Ok(".codeium/windsurf/skills"),
+        "roo" | "roo-code" => Ok(".roo/skills"),
+        "kilo" | "kilo-code" => Ok(".kilo/skills"),
+        "kiro" | "kiro-cli" => Ok(".kiro/skills"),
+        "junie" => Ok(".junie/skills"),
+        "amp" => Ok(".config/agents/skills"),
+        "replit" => Ok(".config/agents/skills"),
+        "zed" => Ok(".agents/skills"),
+        "warp" => Ok(".agents/skills"),
+        "continue" => Ok(".continue/skills"),
+        "goose" => Ok(".config/goose/skills"),
+        "openhands" => Ok(".openhands/skills"),
+        "droid" | "factory" => Ok(".factory/skills"),
+        "devin" => Ok(".config/devin/skills"),
+        "trae" => Ok(".trae/skills"),
+        "augment" => Ok(".augment/skills"),
+        "minimax-code" | "minimax" => Ok(".minimax/skills"),
+        "mistral-vibe" | "vibe" => Ok(".vibe/skills"),
+        "qoder" => Ok(".qoder/skills"),
+        "crush" => Ok(".config/crush/skills"),
+        "tabnine-cli" | "tabnine" => Ok(".tabnine/agent/skills"),
+        "bob" => Ok(".bob/skills"),
+        "aider-desk" => Ok(".aider-desk/skills"),
+        "codebuddy" => Ok(".codebuddy/skills"),
+        "deepagents" => Ok(".deepagents/agent/skills"),
+        "rovodev" => Ok(".rovodev/skills"),
+        "iflow-cli" => Ok(".iflow/skills"),
+        "zencoder" | "zenflow" => Ok(".zencoder/skills"),
+        "neovate" => Ok(".neovate/skills"),
+        "command-code" => Ok(".commandcode/skills"),
+        "codearts-agent" => Ok(".codeartsdoer/skills"),
+        "sarvam-code" => Ok(".agents/skills"),
+        _ => Err("unknown agent: run rust-engineer agents to list supported targets".into()),
     }
+}
+pub fn list() -> Result<()> {
+    for agent in ["agents", "claude", "codex", "cursor", "grok", "opencode", "pi", "deepseek", "deepseek-tui", "hermes", "antigravity", "gemini", "qwen", "copilot", "openclaw", "kimi", "cline", "windsurf", "roo", "kilo", "kiro", "junie", "amp", "replit", "zed", "warp", "continue", "goose", "openhands", "droid", "devin", "trae", "augment", "minimax-code", "mistral-vibe", "qoder", "crush", "tabnine-cli", "bob", "aider-desk", "codebuddy", "deepagents", "rovodev", "iflow-cli", "zencoder", "neovate", "command-code", "codearts-agent", "sarvam-code"] {
+        println!("{agent}\t{}/rust-engineer/SKILL.md",location(agent)?);
+    }
+    Ok(())
 }
 fn directory(home: &Path, rel: &str, create: bool) -> Result<PathBuf> {
     let mut p = home.canonicalize().map_err(|e| e.to_string())?;
