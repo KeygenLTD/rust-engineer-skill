@@ -29,6 +29,6 @@ The release gate intentionally does not deploy or claim production readiness. It
 
 For property-based testing, use Proptest in the target project's dev-dependencies and call production functions from properties. Keep seeds and regression cases. The tool runs those tests with Cargo; it does not generate properties or prove them by itself.
 
-For agents, use `rust-engineer install --agent codex` (also claude, cursor, grok, opencode, pi, agents). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. The original 100x suite retains its separate installer.
+For agents, use `rust-engineer install --agent codex` (see [all installation targets](agents.md)). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. The original 100x suite retains its separate installer.
 
 Upstream: https://github.com/DeadInternetStudios/100x-engineer-skill (MIT). Original license and notices are retained.

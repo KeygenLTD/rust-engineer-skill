@@ -13,7 +13,15 @@ fn location(agent: &str) -> Result<&'static str> {
         "grok" => Ok(".grok/skills"),
         "opencode" => Ok(".config/opencode/skills"),
         "pi" => Ok(".pi/agent/skills"),
-        _ => Err("unknown agent: use agents, claude, codex, cursor, grok, opencode or pi".into()),
+        "deepseek" | "deepseek-harness" | "dsh" => Ok(".dsh/skills"),
+        "deepseek-tui" => Ok(".deepseek/skills"),
+        "hermes" | "hermes-agent" => Ok(".hermes/skills"),
+        "antigravity" | "antigravity-cli" => Ok(".gemini/config/skills"),
+        "gemini" | "gemini-cli" => Ok(".gemini/skills"),
+        "qwen" | "qwen-code" => Ok(".qwen/skills"),
+        "copilot" | "github-copilot" => Ok(".copilot/skills"),
+        "openclaw" => Ok(".openclaw/skills"),
+        _ => Err("unknown agent: use agents, claude, codex, cursor, grok, opencode, pi, deepseek, deepseek-tui, hermes, antigravity, gemini, qwen, copilot or openclaw".into()),
     }
 }
 fn directory(home: &Path, rel: &str, create: bool) -> Result<PathBuf> {

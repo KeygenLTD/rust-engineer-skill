@@ -1,6 +1,6 @@
 # Rust Engineer Skill — Türkçe
 
-**Codex, Claude Code, Cursor, Grok, OpenCode ve Pi için Rust odaklı yapay zekâ geliştirme becerisi.**
+**Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI ve OpenClaw için Rust odaklı yapay zekâ geliştirme becerisi.**
 
 Ajanın yalnızca kod yazmasını değil, gerçek işlevleri tamamlamasını ve test kanıtlarını sunmasını hedefler. Ajan işi yürütür; Rust CLI gerçek doğrulama komutlarını çalıştırır ve başarısız kontrollerde sıfırdan farklı çıkış kodu döndürür.
 
@@ -20,7 +20,17 @@ cargo install --locked --path rust-engineer
 | Grok | `rust-engineer install --agent grok` |
 | OpenCode | `rust-engineer install --agent opencode` |
 | Pi | `rust-engineer install --agent pi` |
+| DeepSeek Harness (Desktop / CLI) | `rust-engineer install --agent deepseek` |
+| DeepSeek-TUI | `rust-engineer install --agent deepseek-tui` |
+| Hermes Agent | `rust-engineer install --agent hermes` |
+| Google Antigravity | `rust-engineer install --agent antigravity` |
+| Gemini CLI | `rust-engineer install --agent gemini` |
+| Qwen Code | `rust-engineer install --agent qwen` |
+| GitHub Copilot CLI | `rust-engineer install --agent copilot` |
+| OpenClaw | `rust-engineer install --agent openclaw` |
 | Ortak beceri dizini | `rust-engineer install --agent agents` |
+
+[Ajan dizinleri ve resmî kaynaklar](docs/agents.md). Resmî DeepSeek Harness masaüstü uygulaması için `deepseek`, ayrı terminal ajanı için `deepseek-tui` kullanın.
 
 Ajanı yeniden başlatın veya beceri listesini yenileyin. Codex'te desteklenen arayüzlerde `$rust-engineer`, Claude Code'da `/rust-engineer` ile beceriyi seçebilirsiniz; diğer istemcilerde beceri seçiciyi kullanın veya kurulan SKILL.md dosyasını açıkça belirtin.
 

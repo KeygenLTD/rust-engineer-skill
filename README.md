@@ -4,7 +4,7 @@
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode and Pi.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
+**An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenClaw.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
 
 An open-source fork of [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill) by Dead Internet Studios, extended by Keygen LTD for production-focused Rust development.
 
@@ -18,6 +18,14 @@ An open-source fork of [100x Engineer Skill](https://github.com/DeadInternetStud
 | Grok | `rust-engineer install --agent grok` |
 | OpenCode | `rust-engineer install --agent opencode` |
 | Pi | `rust-engineer install --agent pi` |
+| DeepSeek Harness (Desktop / CLI) | `rust-engineer install --agent deepseek` |
+| DeepSeek-TUI | `rust-engineer install --agent deepseek-tui` |
+| Hermes Agent | `rust-engineer install --agent hermes` |
+| Google Antigravity | `rust-engineer install --agent antigravity` |
+| Gemini CLI | `rust-engineer install --agent gemini` |
+| Qwen Code | `rust-engineer install --agent qwen` |
+| GitHub Copilot CLI | `rust-engineer install --agent copilot` |
+| OpenClaw | `rust-engineer install --agent openclaw` |
 | Shared agent skills folder | `rust-engineer install --agent agents` |
 
 Install the native executable first (see below). Restart or refresh your agent's skill discovery, select the `rust-engineer` skill, and give it your task. In Codex, select it using the skill picker or `$rust-engineer` where supported. In Claude Code use `/rust-engineer` where supported. For other hosts select the installed skill through their own interface, or explicitly reference its SKILL.md file.
@@ -26,7 +34,7 @@ Example prompt:
 
 > Use rust-engineer to implement authentication in this Rust project. Implement real behavior, test permission boundaries and session revocation, prove the relevant invariants with Kani, run mutation and end-to-end checks, and report failures without claiming readiness.
 
-The native installer writes a real SKILL.md file to the selected agent directory, without Node.js. It does not install or launch the agent, provision API access, or automatically verify the agent has discovered the skill. File installation and preservation are covered by automated tests; actual agent sessions and host-specific invocation have not yet been tested end to end.
+The native installer writes a real SKILL.md file to the selected agent directory, without Node.js. It does not install or launch the agent, provision API access, or automatically verify the agent has discovered the skill. See [agent paths and upstream documentation](docs/agents.md). DeepSeek Harness Desktop uses the `deepseek` target; DeepSeek-TUI uses the separate `deepseek-tui` target. File installation and preservation are covered by automated tests; actual agent sessions and host-specific invocation have not yet been tested end to end.
 
 ## What the skill does
 

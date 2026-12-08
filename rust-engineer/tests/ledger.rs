@@ -52,3 +52,44 @@ fn native_installer_preserves_existing_files() {
     assert_eq!(fs::read_to_string(&skill).unwrap(),"custom");
     assert!(!gate(&repo,&["install","--agent","codex","--home",home]).status.success());
 }
+
+#[test]
+fn additional_hosts_install_and_uninstall_exact_skill() {
+    let dir = std::env::temp_dir().join(format!("rust-hosts-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&dir).unwrap();
+    let repo = Repo(dir);
+    let home = repo.0.to_str().unwrap();
+    let expected = include_str!("../../rust-skill/SKILL.md");
+    for (agent, path) in [
+        ("deepseek", ".dsh/skills"),
+        ("deepseek-tui", ".deepseek/skills"),
+        ("hermes", ".hermes/skills"),
+        ("antigravity", ".gemini/config/skills"),
+        ("gemini", ".gemini/skills"),
+        ("qwen", ".qwen/skills"),
+        ("copilot", ".copilot/skills"),
+        ("openclaw", ".openclaw/skills"),
+        ("agents", ".agents/skills"),
+        ("claude", ".claude/skills"),
+        ("codex", ".codex/skills"),
+        ("cursor", ".cursor/skills"),
+        ("grok", ".grok/skills"),
+        ("opencode", ".config/opencode/skills"),
+        ("pi", ".pi/agent/skills"),
+        ("deepseek-harness", ".dsh/skills"),
+        ("dsh", ".dsh/skills"),
+        ("hermes-agent", ".hermes/skills"),
+        ("antigravity-cli", ".gemini/config/skills"),
+        ("gemini-cli", ".gemini/skills"),
+        ("qwen-code", ".qwen/skills"),
+        ("github-copilot", ".copilot/skills"),
+    ] {
+        ok(gate(&repo, &["install", "--agent", agent, "--home", home]));
+        let file = repo.0.join(path).join("rust-engineer/SKILL.md");
+        assert_eq!(fs::read_to_string(&file).unwrap(), expected);
+        ok(gate(&repo, &["install", "--agent", agent, "--home", home]));
+        ok(gate(&repo, &["uninstall", "--agent", agent, "--home", home]));
+        assert!(!file.exists());
+    }
+    assert!(!gate(&repo, &["install", "--agent", "invalid-host", "--home", home]).status.success());
+}
