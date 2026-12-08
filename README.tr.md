@@ -44,7 +44,7 @@ Ek hedefler: Kimi Code CLI, Cline, Windsurf, Roo Code, Kilo Code, Kiro CLI, JetB
 
 ## Yerel proje yönetimi
 
-Proje tanımı, kabul kriterleri, karar kaydı, süre sınırı, gerçek harici denetçi komutu, süreli watchdog ve Chromium ekran görüntüsü için [Rust iş akışı komutları](docs/workflow.md).
+Proje tanımı, kabul kriterleri, karar kaydı, süre sınırı, gerçek harici denetçi komutu, süreli watchdog, Chromium ekran görüntüsü galerileri, aday worktree karşılaştırması ve oturum arşivleme için [Rust iş akışı komutları](docs/workflow.md).
 
 ## Doğrulama
 

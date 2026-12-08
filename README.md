@@ -8,7 +8,7 @@
 
 **An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenClaw.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
 
-An open-source fork of [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill) by Dead Internet Studios, extended by Keygen LTD for production-focused Rust development.
+An independently implemented native Rust engineering toolkit maintained by Keygen LTD, originally derived from [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill). Upstream MIT attribution is retained; the Rust CLI does not invoke upstream code.
 
 ## AI coding agents
 
@@ -59,7 +59,7 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Native Rust verification ledger: initialization, property editing, execution, history, coverage and stale evidence detection.
 - Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
 - Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
-- Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium screenshots and finish report. [Workflow commands](docs/workflow.md).
+- Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium viewport galleries, real candidate comparison, reusable archived runs and finish report. [Workflow commands](docs/workflow.md).
 - [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch; some advanced modes do not yet have full parity.
 - Rust-specific agent instructions: [rust-engineer/skills/rust-engineer/SKILL.md](rust-skill/SKILL.md).
 

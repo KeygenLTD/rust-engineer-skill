@@ -45,7 +45,9 @@ fn root_and_state(cwd: &Path) -> Result<(PathBuf,PathBuf)> {
 struct Lock(PathBuf);
 impl Drop for Lock { fn drop(&mut self) { let _ = fs::remove_file(&self.0); } }
 fn lock(dir: &Path) -> Result<Lock> {
-    let path = dir.join("lock");
+    // The lock lives outside the run directory so archival never releases it early.
+    let path = dir.with_extension("lock");
+    if dir.join("lock").exists() { return Err("older workflow lock exists; check the previous process before removing it".into()); }
     create(&path,b"locked\n")?;
     Ok(Lock(path))
 }
@@ -137,6 +139,14 @@ fn project(root: &Path,dir: &Path,args: &[String]) -> Result<()> {
             create(&dir.join("brief.txt"),brief.as_bytes())?;
             println!("Project started: {brief}");
         }
+        Some("archive") if args.len()==2 => {
+            active(dir)?;
+            let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos();
+            let archive = dir.with_file_name(format!("rust-engineer-archive-{stamp}"));
+            if archive.exists() { return Err("archive already exists".into()); }
+            fs::rename(dir, &archive).map_err(|e| e.to_string())?;
+            println!("Archived: {}", archive.display());
+        }
         Some("require") if args.len()>=6 => {
             active(dir)?;
             let key = id(&args[2])?;
@@ -171,7 +181,7 @@ fn project(root: &Path,dir: &Path,args: &[String]) -> Result<()> {
             create(&output,report.as_bytes())?;
             println!("{report}\nSaved: {}",output.display());
         }
-        _ => return Err("project start BRIEF | require ID DESCRIPTION -- PROGRAM ARGS... | status | finish".into()),
+        _ => return Err("project start BRIEF | require ID DESCRIPTION -- PROGRAM ARGS... | status | finish | archive".into()),
     }
     Ok(())
 }
@@ -237,24 +247,93 @@ pub fn dispatch(cwd:&Path,args:&[String])->Result<()> {
         }
         "shots" if args.len()==5=>{
             active(&dir)?;
-            let url=&args[1];
-            if !(url.starts_with("https://")||url.starts_with("http://")) {return Err("HTTP(S) URL required".into());}
-            let width=number(&args[3],7680)?;
-            let height=number(&args[4],7680)?;
-            let profile=crate::output_dir()?;
-            let screenshot=dir.join("logs").join(format!("shot-{}-{}x{}.png",SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e|e.to_string())?.as_nanos(),width,height));
-            let argv=vec![args[2].clone(),"--headless".into(),"--disable-gpu".into(),"--mute-audio".into(),format!("--user-data-dir={}",profile.display()),format!("--window-size={width},{height}"),format!("--screenshot={}",screenshot.display()),url.clone()];
-            let result=execute(&root,&dir.join("logs"),"screenshot",&argv,budget(&dir)?);
-            let _=fs::remove_dir_all(profile);
-            result?;
-            let image=fs::read(&screenshot).map_err(|e|e.to_string())?;
-            if !image.starts_with(b"\x89PNG\r\n\x1a\n")||image.len()<24{return Err("browser did not create a PNG".into());}
-            let actual_w=u32::from_be_bytes(image[16..20].try_into().map_err(|_|"PNG width")?);
-            let actual_h=u32::from_be_bytes(image[20..24].try_into().map_err(|_|"PNG height")?);
-            if u64::from(actual_w)!=width || u64::from(actual_h)!=height {return Err("screenshot dimensions differ".into());}
+            let screenshot = screenshot(&root, &dir, &args[1], &args[2], number(&args[3],7680)?, number(&args[4],7680)?)?;
             println!("Screenshot saved: {} (visual inspection required)",screenshot.display());
             Ok(())
         }
+        "matrix" if args.len()>=4=>{
+            active(&dir)?;
+            if args.len()>15 { return Err("at most 12 viewport sizes per matrix".into()); }
+            let mut sizes = Vec::new();
+            for size in &args[3..] {
+                let (w,h)=size.split_once('x').ok_or("viewport must be WIDTHxHEIGHT")?;
+                let pair=(number(w,7680)?,number(h,7680)?);
+                if sizes.contains(&pair) { return Err("duplicate viewport".into()); }
+                sizes.push(pair);
+            }
+            let mut gallery=String::from("# Browser evidence\n\nActual screenshots; visual inspection is still required.\n");
+            for (width,height) in sizes {
+                let image=screenshot(&root,&dir,&args[1],&args[2],width,height)?;
+                let name=image.file_name().and_then(|s|s.to_str()).ok_or("invalid screenshot name")?;
+                gallery.push_str(&format!("\n## {width} x {height}\n\n![{width} x {height}]({name})\n"));
+            }
+            let out=dir.join("logs").join(format!("matrix-{}.md",stamp()?));
+            create(&out,gallery.as_bytes())?;
+            println!("Gallery: {}",out.display());
+            Ok(())
+        }
+        "compare" => compare(&root,&dir,args),
         _=>Err("invalid workflow command; run --help".into()),
     }
+}
+
+fn stamp() -> Result<u128> {
+    Ok(SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos())
+}
+struct BrowserProfile(PathBuf);
+impl Drop for BrowserProfile {
+    fn drop(&mut self) { let _=fs::remove_dir_all(&self.0); }
+}
+fn screenshot(root:&Path,dir:&Path,url:&str,browser:&str,width:u64,height:u64)->Result<PathBuf> {
+    if !(url.starts_with("https://")||url.starts_with("http://")) {return Err("HTTP(S) URL required".into());}
+    let limit=budget(dir)?;
+    let profile=BrowserProfile(crate::output_dir()?);
+    let screenshot=dir.join("logs").join(format!("shot-{}-{}x{}.png",stamp()?,width,height));
+    let argv=vec![browser.to_owned(),"--headless".into(),"--disable-gpu".into(),"--mute-audio".into(),format!("--user-data-dir={}",profile.0.display()),format!("--window-size={width},{height}"),format!("--screenshot={}",screenshot.display()),url.to_owned()];
+    execute(root,&dir.join("logs"),"screenshot",&argv,limit)?;
+    let image=fs::read(&screenshot).map_err(|e|e.to_string())?;
+    if !image.starts_with(b"\x89PNG\r\n\x1a\n")||image.len()<24{return Err("browser did not create a PNG".into());}
+    let actual_w=u32::from_be_bytes(image[16..20].try_into().map_err(|_|"PNG width")?);
+    let actual_h=u32::from_be_bytes(image[20..24].try_into().map_err(|_|"PNG height")?);
+    if u64::from(actual_w)!=width || u64::from(actual_h)!=height {return Err("screenshot dimensions differ".into());}
+    Ok(screenshot)
+}
+
+// Compare pre-existing clean Git worktrees. No branch is merged, overwritten, or created.
+// The same real acceptance command list is run for each candidate.
+fn compare(root:&Path,dir:&Path,args:&[String])->Result<()> {
+    active(dir)?;
+    let mut pairs=args[1..].chunks_exact(2);
+    if !pairs.remainder().is_empty() || pairs.len()<2 || pairs.len()>8 { return Err("compare LABEL PATH LABEL PATH [LABEL PATH...] (2 to 8 candidates)".into()); }
+    let rows=requirements(dir)?;
+    if rows.is_empty() {return Err("no acceptance criteria".into());}
+    let common=git(root,&["rev-parse","--path-format=absolute","--git-common-dir"])?;
+    let root=root.canonicalize().map_err(|e|e.to_string())?;
+    let mut candidates=Vec::new();
+    for pair in &mut pairs {
+        let label=id(&pair[0])?.to_owned();
+        let path=root.join(&pair[1]).canonicalize().map_err(|e|e.to_string())?;
+        if path==root || candidates.iter().any(|(l,p,_)|l==&label||p==&path) {return Err("candidates must be distinct worktrees outside the primary working directory".into());}
+        if PathBuf::from(git(&path,&["rev-parse","--show-toplevel"])?).canonicalize().map_err(|e|e.to_string())?!=path || git(&path,&["rev-parse","--path-format=absolute","--git-common-dir"])?!=common {return Err("candidate must be a worktree of the same repository".into());}
+        let commit=crate::git_head(&path)?;
+        candidates.push((label,path,commit));
+    }
+    let mut report=String::from("# Candidate comparison\n\nIdentical acceptance commands; no automatic winner, merge, or independent model judgment.\n");
+    let mut failed=false;
+    for (label,path,commit) in candidates {
+        report.push_str(&format!("\n## {label} — {commit}\n"));
+        for (key,fields) in &rows {
+            let result=execute(&path,&dir.join("logs"),&format!("{label}-{key}"),&fields[1..],budget(dir)?);
+            match result {
+                Ok(log)=>report.push_str(&format!("- PASS {key}: {} (logs: {})\n",fields[0],log.display())),
+                Err(error)=>{failed=true;report.push_str(&format!("- FAIL {key}: {error}\n"));}
+            }
+        }
+        if crate::git_head(&path).as_deref()!=Ok(commit.as_str()) { failed=true;report.push_str("- BLOCKED: candidate changed during checks\n"); }
+    }
+    let out=dir.join("logs").join(format!("compare-{}.md",stamp()?));
+    create(&out,report.as_bytes())?;
+    println!("{report}\nSaved: {}",out.display());
+    if failed {return Err("at least one candidate failed acceptance".into());}
+    Ok(())
 }

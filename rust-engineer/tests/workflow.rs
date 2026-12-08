@@ -32,6 +32,10 @@ fn workflow_runs_real_commands_and_preserves_requirements(){
     ok(gate(&r,&["clock","clear"]));
     assert!(!gate(&r,&["watchdog","1","--","git","status"]).status.success());
     assert!(!gate(&r,&["shots","file:///tmp/private","chromium","800","600"]).status.success());
+    ok(gate(&r,&["project","archive"]));
+    assert!(!gate(&r,&["project","status"]).status.success());
+    ok(gate(&r,&["project","start","Next real project"]));
+    assert!(fs::read_dir(r.0.join(".git")).unwrap().filter_map(|e|e.ok()).any(|e|e.file_name().to_string_lossy().starts_with("rust-engineer-archive-")));
 }
 
 #[test]
@@ -68,4 +72,38 @@ fn real_finish_requires_and_records_passing_acceptance() {
     fs::write(r.0.join("src/lib.rs"), "pub fn add(a: i32, b: i32) -> i32 {\n    a - b\n}\n").unwrap();
     assert!(!gate(&r, &["project", "finish"]).status.success());
     assert_eq!(fs::read_dir(&state).unwrap().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().starts_with("finish-")).count(), 1);
+}
+
+#[test]
+fn compares_real_git_worktrees_without_modifying_primary() {
+    let path=std::env::temp_dir().join(format!("rust-compare-{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&path).unwrap();
+    let outer=Repo(path);
+    let primary=outer.0.join("primary");
+    fs::create_dir(&primary).unwrap();
+    let r=Repo(primary);
+    ok(exec(&r,"git",&["init"]));
+    fs::write(r.0.join("Cargo.toml"),"[package]\nname = \"comparison-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n").unwrap();
+    fs::create_dir(r.0.join("src")).unwrap();
+    fs::write(r.0.join("src/lib.rs"),"#[test]\nfn value() { assert_eq!(2+2, 4); }\n").unwrap();
+    fs::write(r.0.join(".gitignore"),"/target/\n").unwrap();
+    ok(exec(&r,"cargo",&["generate-lockfile","--offline"]));
+    ok(exec(&r,"git",&["add","."]));
+    ok(exec(&r,"git",&["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","baseline"]));
+    let good=outer.0.join("good");
+    let bad=outer.0.join("bad");
+    ok(exec(&r,"git",&["worktree","add","--detach",good.to_str().unwrap(),"HEAD"]));
+    ok(exec(&r,"git",&["worktree","add","--detach",bad.to_str().unwrap(),"HEAD"]));
+    let bad_repo=Repo(bad.clone());
+    fs::write(bad.join("src/lib.rs"),"#[test]\nfn value() { assert_eq!(2+2, 5); }\n").unwrap();
+    ok(exec(&bad_repo,"git",&["add","."]));
+    ok(exec(&bad_repo,"git",&["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","defect"]));
+    ok(gate(&r,&["project","start","Compare actual candidates"]));
+    ok(gate(&r,&["project","require","value","Value remains correct","--","cargo","test","--locked","--offline"]));
+    let out=gate(&r,&["compare","good",good.to_str().unwrap(),"bad",bad.to_str().unwrap()]);
+    assert!(!out.status.success());
+    let output=String::from_utf8_lossy(&out.stdout);
+    assert!(output.contains("PASS value")&&output.contains("FAIL value"),"{output}");
+    assert!(fs::read_to_string(r.0.join("src/lib.rs")).unwrap().contains("2+2, 4"));
+    assert!(!gate(&r,&["compare","one",good.to_str().unwrap(),"two",good.to_str().unwrap()]).status.success());
 }
