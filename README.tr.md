@@ -55,6 +55,7 @@ Proje tanımı, kabul kriterleri, karar kaydı, süre sınırı, gerçek harici 
 - Adlandırılmış gerçek entegrasyon testleri.
 
 ```sh
+rust-engineer doctor
 rust-engineer check
 rust-engineer verify init
 rust-engineer report

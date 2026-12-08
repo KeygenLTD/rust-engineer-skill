@@ -18,19 +18,21 @@ fn real_ledger_lifecycle() {
     let repo = Repo(dir);
     fs::create_dir(repo.0.join("src")).unwrap();
     fs::write(repo.0.join("Cargo.toml"), "[package]\nname = \"ledger-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n").unwrap();
-    fs::write(repo.0.join("src/lib.rs"), "#[test]\nfn correct() { assert_eq!(2 + 2, 4); }\n").unwrap();
+    fs::write(repo.0.join("src/lib.rs"), "pub fn sum(a: i32, b: i32) -> i32 { a + b }\n").unwrap();
+    fs::create_dir(repo.0.join("tests")).unwrap();
+    fs::write(repo.0.join("tests/sum.rs"), "#[test]\nfn correct() { assert_eq!(ledger_fixture::sum(2, 2), 4); }\n").unwrap();
     ok(exec(&repo,"git",&["init"]));
     ok(exec(&repo,"git",&["add","."]));
     ok(exec(&repo,"git",&["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","fixture"]));
     ok(gate(&repo,&["verify","init"]));
-    ok(gate(&repo,&["verify","add","sum","--kind","invariant","--property","Arithmetic test stays correct","--covers","src","--command","cargo test --offline","--level","sampled"]));
+    ok(gate(&repo,&["verify","add","sum","--kind","invariant","--property","Arithmetic test stays correct","--covers","src,tests","--command","cargo test --offline","--level","sampled"]));
     ok(gate(&repo,&["verify","run","sum"]));
     assert!(!gate(&repo,&["verify","status"]).status.success()); // no red proof
-    ok(gate(&repo,&["verify","mutate","sum","--file","src/lib.rs","--find","2 + 2","--replace","2 + 3"]));
+    ok(gate(&repo,&["verify","mutate","sum","--file","src/lib.rs","--find","a + b","--replace","a - b"]));
     ok(gate(&repo,&["verify","status"]));
     ok(gate(&repo,&["report"]));
-    assert!(fs::read_to_string(repo.0.join("src/lib.rs")).unwrap().contains("2 + 2"));
-    fs::write(repo.0.join("src/lib.rs"), "#[test]\nfn correct() { assert_eq!(2 + 2, 5); }\n").unwrap();
+    assert!(fs::read_to_string(repo.0.join("src/lib.rs")).unwrap().contains("a + b"));
+    fs::write(repo.0.join("src/lib.rs"), "pub fn sum(a: i32, b: i32) -> i32 { a - b }\n").unwrap();
     assert!(!gate(&repo,&["report"]).status.success());
     assert!(!gate(&repo,&["verify","run","sum"]).status.success());
     assert!(!gate(&repo,&["verify","sync","sum","--note","reviewed failing code"]).status.success());
@@ -61,7 +63,7 @@ fn additional_hosts_install_and_uninstall_exact_skill() {
     fs::create_dir(&dir).unwrap();
     let repo = Repo(dir);
     let home = repo.0.to_str().unwrap();
-    let expected = include_str!("../../rust-skill/SKILL.md");
+    let expected = include_str!("../skills/rust-engineer/SKILL.md");
     for (agent, path) in [
         ("deepseek", ".dsh/skills"),
         ("deepseek-tui", ".deepseek/skills"),

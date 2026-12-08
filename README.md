@@ -53,7 +53,7 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 
 ## Current development
 
-- Native, dependency-free Rust verification CLI: formatting, build, Clippy, workspace and documentation tests.
+- Native Rust verification CLI with zero external Rust crate dependencies: formatting, build, Clippy, workspace and documentation tests.
 - Release checks: RustSec audit, cargo-deny, cargo-mutants, named Kani proofs and named E2E integration tests.
 - Fail-closed behavior on command errors, missing tools, missing evidence targets and zero passing E2E tests.
 - Native Rust verification ledger: initialization, property editing, execution, history, coverage and stale evidence detection.
@@ -61,7 +61,7 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
 - Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium screenshots and finish report. [Workflow commands](docs/workflow.md).
 - [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch; some advanced modes do not yet have full parity.
-- Rust-specific agent instructions: [rust-skill/SKILL.md](rust-skill/SKILL.md).
+- Rust-specific agent instructions: [rust-engineer/skills/rust-engineer/SKILL.md](rust-skill/SKILL.md).
 
 This is an initial development version. See [Rust gate documentation](docs/rust-engineer.md) for supported behavior and limits. Passing a gate does not alone establish production readiness.
 
@@ -76,6 +76,7 @@ cargo install --locked --path rust-engineer
 Run from your target Rust workspace:
 
 ```sh
+rust-engineer doctor
 rust-engineer check
 rust-engineer verify init
 rust-engineer verify status

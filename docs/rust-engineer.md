@@ -1,6 +1,6 @@
 # Native Rust verification gate
 
-The default branch is a standalone Rust distribution with no Node.js requirement and no Rust crate dependencies. The previous upstream-based implementation is preserved on legacy/100x-node; not all of its modes have native equivalents.
+The default branch is a standalone Rust distribution with no Node.js requirement and no third-party Rust crate dependencies. The previous upstream-based implementation is preserved on legacy/100x-node; not all of its modes have native equivalents.
 
 ## Install locally
 
@@ -10,7 +10,7 @@ From a checked-out copy of this fork:
 cargo install --locked --path rust-engineer
 ```
 
-Install Rust stable, rustfmt and Clippy using rustup. Install cargo-audit, cargo-deny, cargo-mutants and Kani from their official documentation, reviewing and pinning tool versions in your environment. The gate never installs tools automatically.
+The Cargo package embeds the skill, documentation and license locally and can be built offline once Rust is installed. Run `rust-engineer doctor` to check Git, Cargo, rustc, rustfmt and Clippy. Use `rust-engineer doctor --release` to check the additional release tools. Install Rust stable, rustfmt and Clippy using rustup. Install cargo-audit, cargo-deny, cargo-mutants and Kani from their official documentation, reviewing and pinning tool versions in your environment. The gate never installs tools automatically.
 
 ## Use
 

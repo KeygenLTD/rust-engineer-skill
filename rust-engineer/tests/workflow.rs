@@ -33,3 +33,39 @@ fn workflow_runs_real_commands_and_preserves_requirements(){
     assert!(!gate(&r,&["watchdog","1","--","git","status"]).status.success());
     assert!(!gate(&r,&["shots","file:///tmp/private","chromium","800","600"]).status.success());
 }
+
+#[test]
+fn real_finish_requires_and_records_passing_acceptance() {
+    let path = std::env::temp_dir().join(format!("rust-finish-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&path).unwrap();
+    let r = Repo(path);
+    ok(exec(&r, "git", &["init"]));
+    fs::write(r.0.join(".gitignore"), "/target/\n").unwrap();
+    fs::write(r.0.join("Cargo.toml"), "[package]\nname = \"finish-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n").unwrap();
+    fs::create_dir(r.0.join("src")).unwrap();
+    fs::create_dir(r.0.join("tests")).unwrap();
+    fs::write(r.0.join("src/lib.rs"), "pub fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n").unwrap();
+    fs::write(r.0.join("tests/acceptance.rs"), "#[test]\nfn adds() {\n    assert_eq!(finish_fixture::add(2, 3), 5);\n}\n").unwrap();
+    ok(exec(&r, "cargo", &["generate-lockfile", "--offline"]));
+    ok(exec(&r, "git", &["add", "."]));
+    ok(exec(&r, "git", &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "fixture"]));
+    ok(gate(&r, &["doctor"]));
+    ok(gate(&r, &["project", "start", "Implement verified addition"]));
+    ok(gate(&r, &["project", "require", "addition", "Addition integration assertion", "--", "cargo", "test", "--locked", "--offline", "--test", "acceptance"]));
+    ok(gate(&r, &["verify", "init"]));
+    ok(gate(&r, &["verify", "add", "addition", "--kind", "invariant", "--property", "Addition returns the correct sum", "--covers", "src,tests,Cargo.toml,Cargo.lock", "--command", "cargo test --locked --offline --test acceptance", "--level", "sampled"]));
+    ok(gate(&r, &["verify", "run", "addition"]));
+    ok(gate(&r, &["verify", "mutate", "addition", "--file", "src/lib.rs", "--find", "a + b", "--replace", "a - b"]));
+    ok(exec(&r, "git", &["add", "verify"]));
+    ok(exec(&r, "git", &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "evidence"]));
+    let out = gate(&r, &["project", "finish"]);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("PASS addition"));
+    ok(out);
+    let state = r.0.join(".git/rust-engineer");
+    let reports: Vec<_> = fs::read_dir(&state).unwrap().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().starts_with("finish-")).collect();
+    assert_eq!(reports.len(), 1);
+    assert!(fs::read_to_string(reports[0].path()).unwrap().contains("PASS addition"));
+    fs::write(r.0.join("src/lib.rs"), "pub fn add(a: i32, b: i32) -> i32 {\n    a - b\n}\n").unwrap();
+    assert!(!gate(&r, &["project", "finish"]).status.success());
+    assert_eq!(fs::read_dir(&state).unwrap().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().starts_with("finish-")).count(), 1);
+}

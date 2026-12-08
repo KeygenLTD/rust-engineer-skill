@@ -29,5 +29,7 @@ jobs:
       - run: cargo +stable check --locked --all-targets
       - run: cargo +stable clippy --locked --all-targets -- -D warnings
       - run: cargo +stable test --locked --all-targets
-      - run: cargo +stable install --locked --path . --root "$RUNNER_TEMP/native-install"
+      - run: cargo +stable package --locked --offline
+      - run: cargo +stable install --locked --offline --path target/package/rust-engineer-0.1.0 --root "$RUNNER_TEMP/native-install"
       - run: '"$RUNNER_TEMP/native-install/bin/rust-engineer" agents'
+      - run: '"$RUNNER_TEMP/native-install/bin/rust-engineer" doctor'

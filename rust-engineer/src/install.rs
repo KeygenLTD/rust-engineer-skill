@@ -2,7 +2,7 @@
 //! Bağımlılık: Rust std. Ağ erişimi ve Node.js gerekmez.
 use std::{env,fs,io::Write,path::{Path,PathBuf}};
 type Result<T> = std::result::Result<T,String>;
-const SKILL: &str = include_str!("../../rust-skill/SKILL.md");
+const SKILL: &str = include_str!("../skills/rust-engineer/SKILL.md");
 
 fn location(agent: &str) -> Result<&'static str> {
     match agent {

@@ -6,7 +6,7 @@ license: MIT
 
 # Rust Engineer Skill
 
-You are the coding agent. This workflow uses the standalone native rust-engineer CLI; no Node.js or inherited 100x commands are required. If the CLI or a required tool is missing, disclose the blocker. Never invent test results or install tools without permission.
+You are the coding agent. This workflow uses the standalone native rust-engineer CLI; no Node.js or inherited 100x commands are required. Run `rust-engineer doctor` to check the actual local toolchain and `rust-engineer doctor --release` before release. If the CLI or a required tool is missing, disclose the blocker. Never invent test results or install tools without permission.
 
 ## Build real software
 
