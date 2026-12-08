@@ -1,10 +1,10 @@
 # Native Rust verification gate
 
-The default branch is a standalone Rust distribution with no Node.js requirement and no third-party Rust crate dependencies. The previous upstream-based implementation is preserved on legacy/100x-node; not all of its modes have native equivalents.
+Rust Engineer Skill is a standalone Rust distribution with no third-party Rust crate dependencies.
 
 ## Install locally
 
-From a checked-out copy of this fork:
+From a checked-out copy of this repository:
 
 ```sh
 cargo install --locked --path rust-engineer
@@ -14,7 +14,7 @@ The Cargo package embeds the skill, documentation and license locally and can be
 
 ## Use
 
-From the target Cargo workspace (not this fork unless testing this tool):
+From the target Cargo workspace (not this repository unless testing this tool):
 
 ```sh
 rust-engineer check
@@ -29,8 +29,8 @@ The release gate intentionally does not deploy or claim production readiness. It
 
 For property-based testing, use Proptest in the target project's dev-dependencies and call production functions from properties. Keep seeds and regression cases. The tool runs those tests with Cargo; it does not generate properties or prove them by itself.
 
-For agents, use `rust-engineer install --agent codex` (see [all installation targets](agents.md)). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. The legacy 100x suite retains its separate installer on the legacy branch.
+For agents, use `rust-engineer install --agent codex` (see [all installation targets](agents.md)). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. 
 
-Upstream: https://github.com/DeadInternetStudios/100x-engineer-skill (MIT). Original license and notices are retained.
+MIT license; attribution is recorded in LICENSE and NOTICE.md.
 
 Use `rust-engineer report` for the recorded property report. Use `verify mutate ID --file PATH --find TEXT --replace TEXT --replace-red yes` to regenerate stale evidence, archiving the previous file. The command executes one explicitly selected mutation; Cargo Mutants provides automated mutation generation in the release gate.
