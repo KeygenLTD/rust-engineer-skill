@@ -8,4 +8,10 @@ license = "MIT"
 description = "Rust-first engineering verification gate for AI-assisted development"
 repository = "https://github.com/KeygenLTD/rust-engineer-skill"
 
+readme = "../README.md"
+homepage = "https://github.com/KeygenLTD/rust-engineer-skill"
+documentation = "https://github.com/KeygenLTD/rust-engineer-skill/blob/main/docs/rust-engineer.md"
+keywords = ["rust", "verification", "ai-agents", "testing", "security"]
+categories = ["command-line-utilities", "development-tools::testing"]
+
 [dependencies]
