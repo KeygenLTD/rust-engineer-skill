@@ -2,13 +2,13 @@
 
 ![Rust Engineer Skill — native Rust verification for AI coding agents](docs/images/rust-engineer.svg)
 
-**Native Rust engineering. No Node.js runtime. Evidence before delivery.**
+**Native Rust verification for AI coding agents. Evidence before delivery.**
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenClaw.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
 
-An independently implemented native Rust engineering toolkit maintained by Keygen LTD, originally derived from [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill). Upstream MIT attribution is retained; the Rust CLI does not invoke upstream code.
+A native Rust engineering toolkit maintained by Keygen LTD for reliable, evidence-driven AI-assisted software development.
 
 ## AI coding agents
 
@@ -60,7 +60,7 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
 - Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
 - Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium viewport galleries, real candidate comparison, reusable archived runs and finish report. [Workflow commands](docs/workflow.md).
-- [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch; some advanced modes do not yet have full parity.
+- [Feature scope and verification limits](docs/rust-migration.md).
 - Rust-specific agent instructions: [rust-engineer/skills/rust-engineer/SKILL.md](rust-skill/SKILL.md).
 
 This is an initial development version. See [Rust gate documentation](docs/rust-engineer.md) for supported behavior and limits. Passing a gate does not alone establish production readiness.
@@ -87,7 +87,6 @@ rust-engineer --help
 
 Add real property definitions and run them before checking ledger status; an empty or unproven ledger correctly fails. The native CLI and skill run without Node.js. Your chosen agent provides coding and optional browser/reviewer capabilities.
 
-For the previous 100x-based distribution, see the [legacy branch](https://github.com/KeygenLTD/rust-engineer-skill/tree/legacy/100x-node).
 
 ## Türkçe
 
@@ -95,4 +94,4 @@ For the previous 100x-based distribution, see the [legacy branch](https://github
 
 ## License
 
-MIT. Original copyright, [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) are retained. This fork is not affiliated with the original author. Upstream source: https://github.com/DeadInternetStudios/100x-engineer-skill at commit db57003588b2dd3804b77534eeb21252738b9e93.
+MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for copyright and attribution.
