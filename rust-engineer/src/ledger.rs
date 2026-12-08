@@ -3,6 +3,7 @@
 //! Mevcut TSV biçimini korur; şüpheli veya eksik kanıtta hata verir.
 
 mod sha256;
+mod edit;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -36,7 +37,7 @@ fn safe_rel(value: &str) -> bool {
 }
 
 fn read_rows(root: &Path) -> Result<Vec<Row>> {
-    let data = fs::read_to_string(root.join("verify/ledger.tsv")).map_err(|e| format!("ledger unavailable: {e}"))?;
+    let data = fs::read_to_string(checked_path(root, "verify/ledger.tsv")?).map_err(|e| format!("ledger unavailable: {e}"))?;
     let mut lines = data.lines();
     if lines.next() != Some(HEADER) {
         return Err("invalid ledger header".into());
@@ -60,9 +61,6 @@ fn read_rows(root: &Path) -> Result<Vec<Row>> {
             return Err(format!("invalid verification level or command: {id}"));
         }
         rows.push(row);
-    }
-    if rows.is_empty() {
-        return Err("ledger is empty".into());
     }
     Ok(rows)
 }
@@ -90,7 +88,7 @@ fn walk(root: &Path, rel: &str, files: &mut BTreeSet<String>) -> Result<()> {
         for entry in fs::read_dir(path).map_err(|e| e.to_string())? {
             let entry = entry.map_err(|e| e.to_string())?;
             let name = entry.file_name().into_string().map_err(|_| "non-UTF-8 filename")?;
-            if name.starts_with('.') || ["node_modules", "dist", "build", "coverage", "vendor"].contains(&name.as_str()) {
+            if name.starts_with('.') || ["node_modules", "dist", "build", "coverage", "vendor", "target"].contains(&name.as_str()) {
                 continue;
             }
             walk(root, &format!("{rel}/{name}"), files)?;
@@ -183,6 +181,9 @@ fn git_files(root: &Path) -> Result<Vec<String>> {
 }
 
 pub fn dispatch(root: &Path, args: &[String]) -> Result<()> {
+    if matches!(args.first().map(String::as_str), Some("init" | "add" | "run" | "sync" | "amend" | "retire" | "waive" | "history")) {
+        return edit::dispatch(root, args);
+    }
     let rows = read_rows(root)?;
     match args.first().map(String::as_str) {
         Some("status") if args.len() == 1 => {
@@ -209,7 +210,7 @@ pub fn dispatch(root: &Path, args: &[String]) -> Result<()> {
             }
             if missing > 0 { return Err(format!("{missing} uncovered Rust files")); }
         }
-        _ => return Err("native verify currently supports status, cover and gaps; use upstream CLI for ledger editing and mutation runs".into()),
+        _ => return Err("unknown verify command; native mutation evidence generation is not yet implemented".into()),
     }
     Ok(())
 }
