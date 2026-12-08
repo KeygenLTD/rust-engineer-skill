@@ -1,0 +1,11 @@
+# Rust doğrulama aracının bağımlılıkları: yalnızca standart kütüphane.
+[package]
+name = "rust-engineer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+description = "Rust-first engineering verification gate for AI-assisted development"
+repository = "https://github.com/KeygenLTD/rust-engineer-skill"
+
+[dependencies]
