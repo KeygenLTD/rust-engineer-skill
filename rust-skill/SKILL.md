@@ -1,20 +1,45 @@
 ---
 name: rust-engineer
-description: Production-first Rust engineering with real tests, proof harnesses, security checks and explicit release evidence. Use for implementing, reviewing or shipping Rust projects without fake functionality.
+description: Implement and review production Rust code with real tests, Kani proofs, mutation evidence, security auditing and end-to-end verification. Use for Rust coding tasks, bug fixes, refactors and release reviews.
 license: MIT
 ---
 
 # Rust Engineer Skill
 
-Use the inherited 100x ledger and review process, with these stricter rules.
-The native rust-engineer executable must be installed by the owner before use.
+You are the coding agent. This workflow uses the standalone native rust-engineer CLI; no Node.js or inherited 100x commands are required. If the CLI or a required tool is missing, disclose the blocker. Never invent test results or install tools without permission.
 
-1. Read the repository rules, existing implementation, and the requested real user outcome. Map each acceptance criterion to a real check.
-2. Write Rust by default. Preserve existing behavior and interfaces. Never substitute a mock backend, demo behavior or fake production data. Fixtures are allowed only in tests.
-3. Build small, working slices. Write regression tests for failures and use Proptest for suitable properties in the target crate. Prefer real database/service integration tests in isolated staging environments.
-4. Define safety and liveness properties. Add Kani harnesses exercising production functions; justify bounds, assumptions and coverage. Record each property, scope and command in the inherited 100x verification ledger. Do not describe sampling as exhaustive proof.
-5. Run rust-engineer check in the workspace during development. Before release, run rust-engineer release with every required named Kani harness and real E2E integration test target. Review the cargo-mutants evidence and remaining coverage gaps. Do not run against production accounts or destructive live endpoints.
-6. Independently review security, concurrency, errors, permissions and real user flows. Visual apps require real-device/browser evidence, not screenshots alone. A second reviewer is useful only if actually available.
-7. Report the exact commit, command outcomes, proof scope and blockers. No production-ready claim on missing credentials, failed, skipped or stale checks. A passing CLI gate is not itself a production deployment or proof of full requirements.
+## Build real software
 
-Use the quick gate repeatedly and expensive release checks once on the candidate commit. Do not launch extra agents or repeated expensive runs without a reason.
+1. Read repository instructions, existing code and the exact user request. Establish testable acceptance criteria. Keep existing functionality and interfaces; do not silently change architecture.
+2. Implement in Rust. Write regression tests and property-based tests (Proptest when appropriate) that exercise production functions. Fixtures and mocks belong only in tests. Real user actions must be wired end to end.
+3. Work in an isolated test environment. Never use live credentials in mutation or integration tests. Review error paths, boundary values, concurrency, permission checks, persistence, and resource use.
+4. Run `rust-engineer check` from the target Cargo workspace with a committed Cargo.lock. Fix all failures rather than weakening checks.
+
+## Record and challenge evidence
+
+Initialize with `rust-engineer verify init` from the Git/Cargo workspace root. Each property has a unique lowercase ID, a meaningful sentence, exact covered paths, an executable check and a level (sampled, bounded or exhaustive). Example syntax (substitute real paths and tests):
+
+```sh
+rust-engineer verify add access --kind invariant --property "Unauthorized users cannot access private records" --covers src/auth.rs,tests/auth.rs --command "cargo test --locked --test auth" --level sampled
+rust-engineer verify run access
+rust-engineer verify mutate access --file src/auth.rs --find 'actual unique expression' --replace 'actual deliberately faulty expression'
+rust-engineer verify status
+rust-engineer verify gaps
+rust-engineer report
+```
+
+Mutate only production code in an isolated copy. Select a meaningful defect; a compilation error is not proof of a caught behavior change. For changed code run the property again, review changes, use `rust-engineer verify sync ID --note "specific review explanation"`, and regenerate obsolete red evidence with `--replace-red yes`. Old evidence is archived. Do not waive uncovered behavior to make the report green. Explain legitimate waivers.
+
+## Release and review
+
+Use actual Kani harnesses that prove relevant properties under explicit bounds, and real Cargo integration targets. Install cargo-audit, cargo-deny, cargo-mutants and Kani separately using official documentation; do not auto-install. Run the release gate on a clean committed candidate:
+
+```sh
+rust-engineer release --harness actual_proof --e2e actual_package:actual_integration_target
+```
+
+Repeat flags for required harnesses and integration targets. A failed command or missing evidence blocks the gate. A passing gate alone does not establish production readiness. Examine mutation results, feature combinations, independent review, actual devices/browsers and external service behavior when relevant. If the host supports a separate reviewer, request an independent review of the actual diff and fix findings; otherwise state that review is not independent. Never claim a second reviewer ran when it did not. Use the host's own real browser/device capability, if available.
+
+## Finish
+
+Report changed files, exact commit, tests and scope, evidence of real user flow, unresolved risks and blockers. Never mark the project complete on compilation alone. Use the quick gate during work and expensive checks on the final candidate; avoid unnecessary extra agents or repeated builds.

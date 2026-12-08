@@ -184,6 +184,38 @@ fn git_files(root: &Path) -> Result<Vec<String>> {
     Ok(files.into_iter().collect())
 }
 
+pub fn release_gate(root: &Path) -> Result<()> {
+    dispatch(root, &["status".into()])?;
+    dispatch(root, &["gaps".into()])
+}
+
+pub fn report(root: &Path) -> Result<()> {
+    let rows = read_rows(root)?;
+    let files = git_files(root)?;
+    let mut proven = 0;
+    let mut blocked = 0;
+    let mut waived = 0;
+    println!("# Rust verification report");
+    println!("\nThis report describes recorded property evidence, not a live deployment or independent review.\n");
+    for row in &rows {
+        match state(root, row) {
+            Ok("holds") => { proven += 1; println!("PASS {}: {}", row.field(0), row.field(2)); }
+            Ok(_) => { waived += 1; println!("WAIVED {}: {}", row.field(0), row.field(2)); }
+            Err(e) => { blocked += 1; println!("BLOCKED {}: {e}", row.field(0)); }
+        }
+    }
+    let mut uncovered = 0;
+    for file in &files {
+        if !rows.iter().any(|row| row.covers_file(file)) {
+            uncovered += 1;
+            println!("UNCOVERED {file}");
+        }
+    }
+    println!("\nProven: {proven}; blocked: {blocked}; waived: {waived}; uncovered Rust files: {uncovered}");
+    if proven == 0 || blocked > 0 || uncovered > 0 { return Err("recorded verification incomplete".into()); }
+    Ok(())
+}
+
 pub fn dispatch(root: &Path, args: &[String]) -> Result<()> {
     if matches!(args.first().map(String::as_str), Some("init" | "add" | "run" | "sync" | "amend" | "retire" | "waive" | "history" | "mutate")) {
         return edit::dispatch(root, args);

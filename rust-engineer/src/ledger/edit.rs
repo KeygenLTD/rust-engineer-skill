@@ -162,9 +162,10 @@ pub(super) fn dispatch(root: &Path, args: &[String]) -> Result<()> {
     }
     if sub == "mutate" {
         let id = args.get(1).ok_or("missing property ID")?;
-        let f = flags(&args[2..], &["--file", "--find", "--replace"])?;
+        let f = flags(&args[2..], &["--file", "--find", "--replace", "--replace-red"])?;
         let row = rows.iter().find(|row| row.field(0) == id).ok_or("unknown property")?;
-        return super::mutation::measure(root, row, value(&f,"--file")?, value(&f,"--find")?, value(&f,"--replace")?);
+        let replace_red = match f.get("--replace-red").map(String::as_str) { None => false, Some("yes") => true, _ => return Err("--replace-red accepts yes".into()) };
+        return super::mutation::measure(root, row, value(&f,"--file")?, value(&f,"--find")?, value(&f,"--replace")?, replace_red);
     }
     if sub == "run" {
         if args.len() > 2 { return Err("run [ID]".into()); }

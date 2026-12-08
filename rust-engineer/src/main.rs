@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 type Result<T> = std::result::Result<T, String>;
 
-const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|mutate|status|cover|gaps\nrust-engineer agents\nrust-engineer install|uninstall --agent NAME [--home PATH]\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
+const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|mutate|status|cover|gaps\nrust-engineer agents\nrust-engineer report\nrust-engineer install|uninstall --agent NAME [--home PATH]\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
 
 #[derive(Debug, PartialEq, Eq)]
 enum Mode {
@@ -182,6 +182,7 @@ fn execute(root: &Path, mode: Mode) -> Result<()> {
         Mode::Release { harnesses, e2e } => {
             let head = git_head(root)?;
             println!("Verifying commit {head}");
+            ledger::release_gate(root)?;
             check(root)?;
             run(root, "cargo", &["audit", "--deny", "warnings"])?;
             run(root, "cargo", &["deny", "check"])?;
@@ -195,6 +196,7 @@ fn execute(root: &Path, mode: Mode) -> Result<()> {
             if git_head(root)? != head {
                 return Err("HEAD changed during verification".into());
             }
+            ledger::release_gate(root)?;
             println!("RELEASE CHECKS PASSED for {head}; no deployment or independent production verification");
         }
     }
@@ -206,6 +208,12 @@ fn main() -> ExitCode {
     if matches!(args.as_slice(), [arg] if arg == "--help" || arg == "-h") {
         println!("{HELP}");
         return ExitCode::SUCCESS;
+    }
+    if args.len() == 1 && args[0] == "report" {
+        return match env::current_dir().map_err(|e| e.to_string()).and_then(|root| ledger::report(&root)) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => { eprintln!("BLOCKED: {error}"); ExitCode::FAILURE }
+        };
     }
     if args.len() == 1 && args[0] == "agents" {
         return match install::list() {

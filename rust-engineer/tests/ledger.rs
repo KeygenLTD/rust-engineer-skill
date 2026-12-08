@@ -28,8 +28,10 @@ fn real_ledger_lifecycle() {
     assert!(!gate(&repo,&["verify","status"]).status.success()); // no red proof
     ok(gate(&repo,&["verify","mutate","sum","--file","src/lib.rs","--find","2 + 2","--replace","2 + 3"]));
     ok(gate(&repo,&["verify","status"]));
+    ok(gate(&repo,&["report"]));
     assert!(fs::read_to_string(repo.0.join("src/lib.rs")).unwrap().contains("2 + 2"));
     fs::write(repo.0.join("src/lib.rs"), "#[test]\nfn correct() { assert_eq!(2 + 2, 5); }\n").unwrap();
+    assert!(!gate(&repo,&["report"]).status.success());
     assert!(!gate(&repo,&["verify","run","sum"]).status.success());
     assert!(!gate(&repo,&["verify","sync","sum","--note","reviewed failing code"]).status.success());
     ok(gate(&repo,&["verify","retire","sum","--why","The old property is no longer required"]));

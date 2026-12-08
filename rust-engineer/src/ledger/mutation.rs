@@ -34,7 +34,7 @@ fn check(root: &Path, row: &Row) -> Result<(bool,bool,String)> {
     Ok((result.status.success() && !asserted && !bounded, asserted && !bounded && result.status.code().is_some(), output))
 }
 
-pub(super) fn measure(root: &Path, row: &Row, file: &str, find: &str, replacement: &str) -> Result<()> {
+pub(super) fn measure(root: &Path, row: &Row, file: &str, find: &str, replacement: &str, replace_red: bool) -> Result<()> {
     if row.field(1) == "waived" || !file.ends_with(".rs") || !row.covers_file(file) || find == replacement {
         return Err("mutation must change covered Rust production code".into());
     }
@@ -61,6 +61,13 @@ pub(super) fn measure(root: &Path, row: &Row, file: &str, find: &str, replacemen
     let evidence = format!("# made by rust-engineer verify mutate\n# command: {command}\n# defect: hash={hash} {file}: {find} -> {replacement}\n# exit: assertion-failed\n# digest: {}\n{body}", &digest.hex()[..16]);
     checked_path(root,"verify/red")?;
     let dest = root.join(format!("verify/red/{}.txt", row.field(0)));
+    if replace_red && dest.exists() {
+        let previous = checked_path(root, &format!("verify/red/{}.txt", row.field(0)))?;
+        if !previous.is_file() { return Err("red evidence is not a regular file".into()); }
+        let archive = dest.with_extension(format!("{}.txt", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos()));
+        fs::hard_link(&previous, &archive).map_err(|e| format!("cannot archive old evidence: {e}"))?;
+        fs::remove_file(&previous).map_err(|e| e.to_string())?;
+    }
     let mut out = fs::OpenOptions::new().write(true).create_new(true).open(&dest).map_err(|e| format!("red evidence not overwritten: {e}"))?;
     out.write_all(evidence.as_bytes()).map_err(|e| e.to_string())?;
     out.sync_all().map_err(|e| e.to_string())?;

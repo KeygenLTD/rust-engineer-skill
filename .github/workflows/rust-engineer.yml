@@ -1,11 +1,9 @@
-# Native Rust gate verification. Runs real Cargo tests on the fork.
+# Native Rust CI; no Node.js toolchain is installed.
 name: Rust Engineer
 on:
   push:
     branches: [main]
-    paths: ['rust-engineer/**', '.github/workflows/rust-engineer.yml']
   pull_request:
-    paths: ['rust-engineer/**', '.github/workflows/rust-engineer.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +18,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Verify distribution has no JavaScript source
+        working-directory: .
+        run: |
+          if git ls-files | grep -Ei '\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$'; then
+            exit 1
+          fi
+          test ! -f package.json
       - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt
       - run: cargo +stable check --locked --all-targets
       - run: cargo +stable clippy --locked --all-targets -- -D warnings
       - run: cargo +stable test --locked --all-targets
+      - run: cargo +stable install --locked --path . --root "$RUNNER_TEMP/native-install"
+      - run: '"$RUNNER_TEMP/native-install/bin/rust-engineer" agents'

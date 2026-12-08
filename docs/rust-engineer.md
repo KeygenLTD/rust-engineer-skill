@@ -1,6 +1,6 @@
 # Native Rust verification gate
 
-The fork preserves the original 100x Node.js CLI and skills; the new native tool is independent and has no Rust crate dependencies. Existing 100x functionality is not yet ported to Rust.
+The default branch is a standalone Rust distribution with no Node.js requirement and no Rust crate dependencies. The previous upstream-based implementation is preserved on legacy/100x-node; not all of its modes have native equivalents.
 
 ## Install locally
 
@@ -21,7 +21,7 @@ rust-engineer check
 rust-engineer release --harness rules::proof --e2e myapp:real_e2e
 ```
 
-The second example names illustrative targets: supply real proof harnesses and integration test targets that exist in your project. Repeat either option for multiple targets. Use an isolated test environment with real dependencies; do not provide production credentials. A committed Cargo.lock is required. Release requires a clean Git worktree, and checks HEAD again before reporting success. Save stdout/stderr in CI or outside the repository.
+The second example names illustrative targets: supply real proof harnesses and integration test targets that exist in your project. Repeat either option for multiple targets. Use an isolated test environment with real dependencies; do not provide production credentials. A committed Cargo.lock is required. Release requires a clean Git worktree, a proven property ledger with no uncovered Rust files, and checks HEAD and ledger again before reporting success. Save stdout/stderr in CI or outside the repository.
 
 The quick gate runs formatting, compilation, Clippy with warnings denied, workspace tests and documentation tests. Release additionally runs RustSec audit (warnings denied), cargo-deny, named Kani proofs, mutation testing and named Cargo integration tests. A nonzero exit or unavailable tool blocks the gate. A zero-test E2E result or no caught mutations blocks release. Mutation evidence is stored in a new temporary directory printed by the tool; inspect missed, timed-out and unviable mutants.
 
@@ -29,6 +29,8 @@ The release gate intentionally does not deploy or claim production readiness. It
 
 For property-based testing, use Proptest in the target project's dev-dependencies and call production functions from properties. Keep seeds and regression cases. The tool runs those tests with Cargo; it does not generate properties or prove them by itself.
 
-For agents, use `rust-engineer install --agent codex` (see [all installation targets](agents.md)). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. The original 100x suite retains its separate installer.
+For agents, use `rust-engineer install --agent codex` (see [all installation targets](agents.md)). This installs the embedded Rust skill file, not the agent itself. The native installer has automated file-installation tests; actual agent discovery and execution are not yet tested. The legacy 100x suite retains its separate installer on the legacy branch.
 
 Upstream: https://github.com/DeadInternetStudios/100x-engineer-skill (MIT). Original license and notices are retained.
+
+Use `rust-engineer report` for the recorded property report. Use `verify mutate ID --file PATH --find TEXT --replace TEXT --replace-red yes` to regenerate stale evidence, archiving the previous file. The command executes one explicitly selected mutation; Cargo Mutants provides automated mutation generation in the release gate.

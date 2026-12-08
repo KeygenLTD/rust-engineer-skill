@@ -1,6 +1,6 @@
 # Rust Engineer Skill
 
-**Rust-first engineering. Evidence before delivery.**
+**Native Rust engineering. No Node.js runtime. Evidence before delivery.**
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -56,8 +56,8 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Fail-closed behavior on command errors, missing tools, missing evidence targets and zero passing E2E tests.
 - Native Rust verification ledger: initialization, property editing, execution, history, coverage and stale evidence detection.
 - Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
-- Original 100x CLI and advanced agent review pipeline retained for compatibility (Node.js 22+).
-- [Full Rust migration status](docs/rust-migration.md): Node.js has not yet been removed. GitHub language statistics reflect the actual retained source code.
+- Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
+- [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch. Its overnight/watchdog, browser orchestration and prototype modes are not part of this native edition.
 - Rust-specific agent instructions: [rust-skill/SKILL.md](rust-skill/SKILL.md).
 
 This is an initial development version. See [Rust gate documentation](docs/rust-engineer.md) for supported behavior and limits. Passing a gate does not alone establish production readiness.
@@ -77,12 +77,13 @@ rust-engineer check
 rust-engineer verify init
 rust-engineer verify status
 rust-engineer verify gaps
+rust-engineer report
 rust-engineer --help
 ```
 
-Add real property definitions and run them before checking ledger status; an empty or unproven ledger correctly fails. The native CLI runs without Node.js; the inherited agent orchestration still requires it.
+Add real property definitions and run them before checking ledger status; an empty or unproven ledger correctly fails. The native CLI and skill run without Node.js. Your chosen agent provides coding and optional browser/reviewer capabilities.
 
-For the inherited tools and skills, see the [original documentation](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/db57003588b2dd3804b77534eeb21252738b9e93/docs). Do not mistake upstream badges, releases or audit results for results of this fork.
+For the previous 100x-based distribution, see the [legacy branch](https://github.com/KeygenLTD/rust-engineer-skill/tree/legacy/100x-node).
 
 ## Türkçe
 
