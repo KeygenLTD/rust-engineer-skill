@@ -10,6 +10,8 @@ You are the coding agent. This workflow uses the standalone native rust-engineer
 
 ## Build real software
 
+Initialize a local workflow with `rust-engineer project start BRIEF` when no active project exists. Register real executable acceptance checks with `rust-engineer project require ID DESCRIPTION -- PROGRAM ARGS...`. Use `rust-engineer log PHASE DECISION REASON` for material decisions. Use `rust-engineer project status` to resume. Do not treat a command with no meaningful assertion as acceptance evidence.
+
 1. Read repository instructions, existing code and the exact user request. Establish testable acceptance criteria. Keep existing functionality and interfaces; do not silently change architecture.
 2. Implement in Rust. Write regression tests and property-based tests (Proptest when appropriate) that exercise production functions. Fixtures and mocks belong only in tests. Real user actions must be wired end to end.
 3. Work in an isolated test environment. Never use live credentials in mutation or integration tests. Review error paths, boundary values, concurrency, permission checks, persistence, and resource use.
@@ -41,5 +43,7 @@ rust-engineer release --harness actual_proof --e2e actual_package:actual_integra
 Repeat flags for required harnesses and integration targets. A failed command or missing evidence blocks the gate. A passing gate alone does not establish production readiness. Examine mutation results, feature combinations, independent review, actual devices/browsers and external service behavior when relevant. If the host supports a separate reviewer, request an independent review of the actual diff and fix findings; otherwise state that review is not independent. Never claim a second reviewer ran when it did not. Use the host's own real browser/device capability, if available.
 
 ## Finish
+
+Run `rust-engineer project finish` on a clean committed candidate to rerun acceptance checks, the quick Cargo gate and ledger checks. It is not a substitute for the release gate. For visual evidence, `rust-engineer shots URL BROWSER WIDTH HEIGHT` can capture an actual Chromium screenshot; inspect it. A real external reviewer can be invoked with `rust-engineer review -- PROGRAM ARGS...` when available.
 
 Report changed files, exact commit, tests and scope, evidence of real user flow, unresolved risks and blockers. Never mark the project complete on compilation alone. Use the quick gate during work and expensive checks on the final candidate; avoid unnecessary extra agents or repeated builds.

@@ -57,7 +57,8 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Native Rust verification ledger: initialization, property editing, execution, history, coverage and stale evidence detection.
 - Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
 - Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
-- [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch. Its overnight/watchdog, browser orchestration and prototype modes are not part of this native edition.
+- Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium screenshots and finish report. [Workflow commands](docs/workflow.md).
+- [Migration scope](docs/rust-migration.md): original 100x source is preserved on the legacy branch; some advanced modes do not yet have full parity.
 - Rust-specific agent instructions: [rust-skill/SKILL.md](rust-skill/SKILL.md).
 
 This is an initial development version. See [Rust gate documentation](docs/rust-engineer.md) for supported behavior and limits. Passing a gate does not alone establish production readiness.

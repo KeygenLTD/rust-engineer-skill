@@ -40,6 +40,10 @@ Ajanı yeniden başlatın veya beceri listesini yenileyin. Codex'te desteklenen 
 
 Ek hedefler: Kimi Code CLI, Cline, Windsurf, Roo Code, Kilo Code, Kiro CLI, JetBrains Junie, Amp, Replit, Zed, Warp, Continue, Goose, OpenHands, Factory Droid, Devin for Terminal, Trae, Augment, MiniMax Code, Mistral Vibe, Qoder, Crush, Tabnine CLI, IBM Bob, AiderDesk, CodeBuddy, Deep Agents, Rovo Dev, iFlow CLI, Zencoder / Zenflow, Neovate, Command Code, CodeArts Agent, Sarvam Code. [Tüm yeni kurulum komutları](docs/agents.md#additional-native-installation-targets) veya `rust-engineer agents`. Ortak dizin hedefi sayıya dahil değildir. Canlı ajan oturumları değil, yerel kurulum hedefleri sayılmaktadır.
 
+## Yerel proje yönetimi
+
+Proje tanımı, kabul kriterleri, karar kaydı, süre sınırı, gerçek harici denetçi komutu, süreli watchdog ve Chromium ekran görüntüsü için [Rust iş akışı komutları](docs/workflow.md).
+
 ## Doğrulama
 
 - Cargo fmt, check, Clippy ve test.
@@ -57,6 +61,6 @@ rust-engineer --help
 
 Projenizin gerçek özelliklerini deftere ekleyip testlerini çalıştırın. [Teknik belgeler](docs/rust-engineer.md) ve [Rust geçiş durumu](docs/rust-migration.md).
 
-Native beceri dosyasının kurulumu test edilmiştir; gerçek Codex/Claude Code/Cursor oturumlarında uçtan uca doğrulama henüz yapılmadı. Ana dal yalnızca Rust tabanlı bağımsız dağıtımı içerir; Node.js gerekmez. Önceki 100x sürümü legacy/100x-node dalında korunur; özgün prototip/gece çalışma modları henüz Rust karşılığına sahip değildir. Bu sürüm üretime hazır olma garantisi vermez.
+Native beceri dosyasının kurulumu test edilmiştir; gerçek Codex/Claude Code/Cursor oturumlarında uçtan uca doğrulama henüz yapılmadı. Ana dal yalnızca Rust tabanlı bağımsız dağıtımı içerir; Node.js gerekmez. Önceki 100x sürümü legacy/100x-node dalında korunur; bazı gelişmiş prototip ve ajan orkestrasyonu modları henüz tam eşdeğer değildir. Bu sürüm üretime hazır olma garantisi vermez.
 
 MIT lisansı. Orijinal proje: [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill). [Lisans](LICENSE) ve [telif bildirimleri](NOTICE.md) korunmaktadır.
