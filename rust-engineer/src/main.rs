@@ -2,6 +2,7 @@
 //! Bağımlılıklar: Rust std; harici araçlar kullanıcı tarafından kurulur.
 
 mod ledger;
+mod install;
 
 use std::env;
 use std::fs;
@@ -11,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 type Result<T> = std::result::Result<T, String>;
 
-const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|status|cover|gaps\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
+const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|mutate|status|cover|gaps\nrust-engineer install|uninstall --agent NAME [--home PATH]\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
 
 #[derive(Debug, PartialEq, Eq)]
 enum Mode {
@@ -205,6 +206,12 @@ fn main() -> ExitCode {
     if matches!(args.as_slice(), [arg] if arg == "--help" || arg == "-h") {
         println!("{HELP}");
         return ExitCode::SUCCESS;
+    }
+    if matches!(args.first().map(String::as_str), Some("install" | "uninstall")) {
+        return match install::dispatch(&args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => { eprintln!("BLOCKED: {error}"); ExitCode::FAILURE }
+        };
     }
     if args.first().is_some_and(|arg| arg == "verify") {
         return match env::current_dir().map_err(|e| e.to_string()).and_then(|root| ledger::dispatch(&root, &args[1..])) {

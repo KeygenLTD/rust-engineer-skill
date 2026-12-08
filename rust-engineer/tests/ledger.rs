@@ -26,10 +26,29 @@ fn real_ledger_lifecycle() {
     ok(gate(&repo,&["verify","add","sum","--kind","invariant","--property","Arithmetic test stays correct","--covers","src","--command","cargo test --offline","--level","sampled"]));
     ok(gate(&repo,&["verify","run","sum"]));
     assert!(!gate(&repo,&["verify","status"]).status.success()); // no red proof
+    ok(gate(&repo,&["verify","mutate","sum","--file","src/lib.rs","--find","2 + 2","--replace","2 + 3"]));
+    ok(gate(&repo,&["verify","status"]));
+    assert!(fs::read_to_string(repo.0.join("src/lib.rs")).unwrap().contains("2 + 2"));
     fs::write(repo.0.join("src/lib.rs"), "#[test]\nfn correct() { assert_eq!(2 + 2, 5); }\n").unwrap();
     assert!(!gate(&repo,&["verify","run","sum"]).status.success());
     assert!(!gate(&repo,&["verify","sync","sum","--note","reviewed failing code"]).status.success());
     ok(gate(&repo,&["verify","retire","sum","--why","The old property is no longer required"]));
     assert!(!gate(&repo,&["verify","status"]).status.success());
     ok(gate(&repo,&["verify","history","sum"]));
+}
+
+#[test]
+fn native_installer_preserves_existing_files() {
+    let dir = std::env::temp_dir().join(format!("rust-install-{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&dir).unwrap();
+    let repo = Repo(dir);
+    let home = repo.0.to_str().unwrap();
+    ok(gate(&repo,&["install","--agent","codex","--home",home]));
+    let skill = repo.0.join(".codex/skills/rust-engineer/SKILL.md");
+    assert!(skill.is_file());
+    ok(gate(&repo,&["install","--agent","codex","--home",home]));
+    fs::write(&skill,"custom").unwrap();
+    assert!(!gate(&repo,&["uninstall","--agent","codex","--home",home]).status.success());
+    assert_eq!(fs::read_to_string(&skill).unwrap(),"custom");
+    assert!(!gate(&repo,&["install","--agent","codex","--home",home]).status.success());
 }

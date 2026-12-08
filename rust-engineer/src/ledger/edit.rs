@@ -52,7 +52,7 @@ fn write_rows(root: &Path, rows: &[Row]) -> Result<()> {
     if result.is_err() { let _ = fs::remove_file(tmp); }
     result.map_err(|e| e.to_string())
 }
-fn history(root: &Path, row: &Row, event: &str, note: &str) -> Result<()> {
+pub(super) fn history(root: &Path, row: &Row, event: &str, note: &str) -> Result<()> {
     let path = checked_path(root, "verify/history.tsv")?;
     let mut file = fs::OpenOptions::new().append(true).open(path).map_err(|e| e.to_string())?;
     writeln!(file, "{}\t{}\t{}\t{}\t{}\t{}\t{}", now()?, row.field(0), event, head(root)?, row.field(11), cell(note), row.field(8)).map_err(|e| e.to_string())?;
@@ -159,6 +159,12 @@ pub(super) fn dispatch(root: &Path, args: &[String]) -> Result<()> {
         history(root,&row,sub,row.field(2))?;
         rows.push(row);
         return write_rows(root,&rows);
+    }
+    if sub == "mutate" {
+        let id = args.get(1).ok_or("missing property ID")?;
+        let f = flags(&args[2..], &["--file", "--find", "--replace"])?;
+        let row = rows.iter().find(|row| row.field(0) == id).ok_or("unknown property")?;
+        return super::mutation::measure(root, row, value(&f,"--file")?, value(&f,"--find")?, value(&f,"--replace")?);
     }
     if sub == "run" {
         if args.len() > 2 { return Err("run [ID]".into()); }

@@ -4,6 +4,7 @@
 
 mod sha256;
 mod edit;
+mod mutation;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -131,12 +132,15 @@ fn red_evidence(root: &Path, row: &Row) -> Result<()> {
     }
     let raw = fs::read_to_string(checked_path(root, &expected)?).map_err(|e| e.to_string())?.replace("\r\n", "\n");
     let parts: Vec<_> = raw.splitn(6, '\n').collect();
-    if parts.len() != 6 || parts[0] != "# made by 100x verify mutate" {
+    if parts.len() != 6 || !["# made by 100x verify mutate", "# made by rust-engineer verify mutate"].contains(&parts[0]) {
         return Err("unverified or hand-written failing evidence".into());
     }
     let normalized = row.field(5).split_whitespace().collect::<Vec<_>>().join(" ");
     if parts[1] != format!("# command: {normalized}") || !parts[2].strip_prefix("# defect: ").is_some_and(|s| !s.is_empty()) || !parts[3].strip_prefix("# exit: ").is_some_and(|s| !s.is_empty()) {
         return Err("red evidence command or metadata mismatch".into());
+    }
+    if parts[0] == "# made by rust-engineer verify mutate" && !parts[2].starts_with(&format!("# defect: hash={} ", row.field(4))) {
+        return Err("mutation evidence covers another revision".into());
     }
     let mut hash = sha256::Sha256::new();
     hash.update(parts[5].as_bytes());
@@ -181,7 +185,7 @@ fn git_files(root: &Path) -> Result<Vec<String>> {
 }
 
 pub fn dispatch(root: &Path, args: &[String]) -> Result<()> {
-    if matches!(args.first().map(String::as_str), Some("init" | "add" | "run" | "sync" | "amend" | "retire" | "waive" | "history")) {
+    if matches!(args.first().map(String::as_str), Some("init" | "add" | "run" | "sync" | "amend" | "retire" | "waive" | "history" | "mutate")) {
         return edit::dispatch(root, args);
     }
     let rows = read_rows(root)?;
@@ -210,7 +214,7 @@ pub fn dispatch(root: &Path, args: &[String]) -> Result<()> {
             }
             if missing > 0 { return Err(format!("{missing} uncovered Rust files")); }
         }
-        _ => return Err("unknown verify command; native mutation evidence generation is not yet implemented".into()),
+        _ => return Err("unknown verify command".into()),
     }
     Ok(())
 }
