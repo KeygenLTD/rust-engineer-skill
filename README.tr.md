@@ -64,6 +64,6 @@ rust-engineer --help
 
 Projenizin gerçek özelliklerini deftere ekleyip testlerini çalıştırın. [Teknik belgeler](docs/rust-engineer.md) ve [Rust geçiş durumu](docs/rust-migration.md).
 
-Native beceri dosyasının kurulumu test edilmiştir; gerçek Codex/Claude Code/Cursor oturumlarında uçtan uca doğrulama henüz yapılmadı. Ana dal yalnızca Rust tabanlı bağımsız dağıtımı içerir; Node.js gerekmez. Önceki 100x sürümü legacy/100x-node dalında korunur; bazı gelişmiş prototip ve ajan orkestrasyonu modları henüz tam eşdeğer değildir. Bu sürüm üretime hazır olma garantisi vermez.
+Native beceri dosyasının kurulumu test edilmiştir; gerçek Codex/Claude Code/Cursor oturumlarında uçtan uca doğrulama henüz yapılmadı. Ana dal yalnızca Rust tabanlı bağımsız dağıtımı içerir; Node.js gerekmez. Gelişmiş otomatik ajan orkestrasyonu ve etkileşimli tarayıcı denetimi henüz tamamlanmadı. Bu sürüm üretime hazır olma garantisi vermez.
 
-MIT lisansı. Orijinal proje: [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill). [Lisans](LICENSE) ve [telif bildirimleri](NOTICE.md) korunmaktadır.
+MIT lisansı. [Lisans](LICENSE) ve [telif bildirimleri](NOTICE.md).
