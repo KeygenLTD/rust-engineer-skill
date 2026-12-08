@@ -1,6 +1,8 @@
 //! Gerçek Cargo, Git, Kani ve mutasyon kontrollerini çalıştıran doğrulama kapısı.
 //! Bağımlılıklar: Rust std; harici araçlar kullanıcı tarafından kurulur.
 
+mod ledger;
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -9,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 type Result<T> = std::result::Result<T, String>;
 
-const HELP: &str = "rust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
+const HELP: &str = "rust-engineer verify status|cover PATH...|gaps\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
 
 #[derive(Debug, PartialEq, Eq)]
 enum Mode {
@@ -203,6 +205,12 @@ fn main() -> ExitCode {
     if matches!(args.as_slice(), [arg] if arg == "--help" || arg == "-h") {
         println!("{HELP}");
         return ExitCode::SUCCESS;
+    }
+    if args.first().is_some_and(|arg| arg == "verify") {
+        return match env::current_dir().map_err(|e| e.to_string()).and_then(|root| ledger::dispatch(&root, &args[1..])) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => { eprintln!("BLOCKED: {error}"); ExitCode::FAILURE }
+        };
     }
     let result = parse(&args).and_then(|mode| {
         let root = env::current_dir().map_err(|e| e.to_string())?;
