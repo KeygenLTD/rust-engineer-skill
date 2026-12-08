@@ -4,17 +4,47 @@
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Rust developer tooling for AI coding agents, formal verification, mutation testing, property-based testing, security auditing and end-to-end validation.
+**An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode and Pi.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
 
 An open-source fork of [100x Engineer Skill](https://github.com/DeadInternetStudios/100x-engineer-skill) by Dead Internet Studios, extended by Keygen LTD for production-focused Rust development.
+
+## AI coding agents
+
+| Agent | Native skill installation |
+|---|---|
+| OpenAI Codex | `rust-engineer install --agent codex` |
+| Claude Code | `rust-engineer install --agent claude` |
+| Cursor | `rust-engineer install --agent cursor` |
+| Grok | `rust-engineer install --agent grok` |
+| OpenCode | `rust-engineer install --agent opencode` |
+| Pi | `rust-engineer install --agent pi` |
+| Shared agent skills folder | `rust-engineer install --agent agents` |
+
+Install the native executable first (see below). Restart or refresh your agent's skill discovery, select the `rust-engineer` skill, and give it your task. In Codex, select it using the skill picker or `$rust-engineer` where supported. In Claude Code use `/rust-engineer` where supported. For other hosts select the installed skill through their own interface, or explicitly reference its SKILL.md file.
+
+Example prompt:
+
+> Use rust-engineer to implement authentication in this Rust project. Implement real behavior, test permission boundaries and session revocation, prove the relevant invariants with Kani, run mutation and end-to-end checks, and report failures without claiming readiness.
+
+The native installer writes a real SKILL.md file to the selected agent directory, without Node.js. It does not install or launch the agent, provision API access, or automatically verify the agent has discovered the skill. File installation and preservation are covered by automated tests; actual agent sessions and host-specific invocation have not yet been tested end to end.
+
+## What the skill does
+
+1. Reads the project and derives acceptance criteria from your prompt.
+2. Implements real Rust functionality and regression tests.
+3. Records behavioral properties in the verification ledger, runs checks and detects stale evidence.
+4. Plants an explicit defect in a temporary source copy to confirm a check catches it.
+5. Runs the release verification commands with real project-specific proof harnesses and integration tests.
+6. Reports what passed, failed or remains unverified. It never treats a screenshot, successful compilation or missing evidence as production proof.
 
 ## Current development
 
 - Native, dependency-free Rust verification CLI: formatting, build, Clippy, workspace and documentation tests.
 - Release checks: RustSec audit, cargo-deny, cargo-mutants, named Kani proofs and named E2E integration tests.
 - Fail-closed behavior on command errors, missing tools, missing evidence targets and zero passing E2E tests.
-- Native Rust verification ledger inspection: status, code coverage mapping and uncovered Rust file detection.
-- Original 100x CLI, ledger editing, agent skills and review pipeline retained for compatibility (Node.js 22+).
+- Native Rust verification ledger: initialization, property editing, execution, history, coverage and stale evidence detection.
+- Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
+- Original 100x CLI and advanced agent review pipeline retained for compatibility (Node.js 22+).
 - [Full Rust migration status](docs/rust-migration.md): Node.js has not yet been removed. GitHub language statistics reflect the actual retained source code.
 - Rust-specific agent instructions: [rust-skill/SKILL.md](rust-skill/SKILL.md).
 
@@ -32,18 +62,19 @@ Run from your target Rust workspace:
 
 ```sh
 rust-engineer check
+rust-engineer verify init
 rust-engineer verify status
 rust-engineer verify gaps
 rust-engineer --help
 ```
 
-The verification commands require an existing property ledger. The native CLI runs without Node.js; the inherited agent orchestration still requires it.
+Add real property definitions and run them before checking ledger status; an empty or unproven ledger correctly fails. The native CLI runs without Node.js; the inherited agent orchestration still requires it.
 
 For the inherited tools and skills, see the [original documentation](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/db57003588b2dd3804b77534eeb21252738b9e93/docs). Do not mistake upstream badges, releases or audit results for results of this fork.
 
 ## Türkçe
 
-Rust odaklı gerçek yazılım geliştirme ve doğrulama aracı. Hatalı veya eksik kontroller yayın adımını engeller. Kani, Cargo Mutants, Clippy, Cargo Audit ve Cargo Deny ile gerçek testler çalıştırılır. Araç canlı dağıtım yapmaz; üretim doğrulaması ayrıca kanıtlanmalıdır. Kurulum ve sınırlar için [teknik dokümantasyona](docs/rust-engineer.md) bakın.
+[Türkçe kurulum ve kullanım kılavuzu](README.tr.md).
 
 ## License
 
