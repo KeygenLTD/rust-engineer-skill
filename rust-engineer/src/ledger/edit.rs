@@ -99,7 +99,7 @@ fn validate(root: &Path, row: &Row) -> Result<String> {
 }
 fn reset(row: &mut Row) {
     row.fields[8] = "unchecked".into();
-    for i in 9..12 { row.fields[i].clear(); }
+    for field in &mut row.fields[9..12] { field.clear(); }
 }
 fn run(root: &Path, row: &mut Row) -> Result<bool> {
     if row.field(1) == "waived" { return Err("cannot run a waiver".into()); }
