@@ -31,7 +31,7 @@ fn check(root: &Path, row: &Row) -> Result<(bool,bool,String)> {
     let output = format!("{}\n{}",String::from_utf8_lossy(&result.stdout),String::from_utf8_lossy(&result.stderr)).replace("\r\n","\n");
     let asserted = output.lines().any(|l| l.starts_with("FAIL ") || l.starts_with("test result: FAILED."));
     let bounded = row.field(6) == "exhaustive" && output.lines().any(|l| l == "BOUNDED" || l.starts_with("BOUNDED "));
-    Ok((result.status.success() && !asserted && !bounded, asserted && !bounded && result.status.code().is_some(), output))
+    Ok((result.status.success() && !asserted && !bounded && crate::evidence::passed(&output), asserted && !bounded && !result.status.success() && result.status.code().is_some(), output))
 }
 
 pub(super) fn measure(root: &Path, row: &Row, file: &str, find: &str, replacement: &str, replace_red: bool) -> Result<()> {

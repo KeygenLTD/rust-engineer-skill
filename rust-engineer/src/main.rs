@@ -5,6 +5,7 @@ mod ledger;
 mod install;
 mod workflow;
 mod doctor;
+mod evidence;
 
 use std::env;
 use std::fs;
@@ -14,7 +15,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 type Result<T> = std::result::Result<T, String>;
 
-const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|mutate|status|cover|gaps\nrust-engineer agents\nrust-engineer doctor [--release]\nrust-engineer project start BRIEF | require ID DESCRIPTION -- PROGRAM ARGS... | status | finish | archive\nrust-engineer compare LABEL PATH LABEL PATH [LABEL PATH...]\nrust-engineer matrix URL BROWSER WIDTHxHEIGHT ...\nrust-engineer log PHASE DECISION REASON\nrust-engineer clock set SECONDS | status | clear\nrust-engineer review -- PROGRAM ARGS...\nrust-engineer watchdog INTERVAL_SECONDS -- PROGRAM ARGS...\nrust-engineer shots URL BROWSER WIDTH HEIGHT\nrust-engineer report\nrust-engineer install|uninstall --agent NAME [--home PATH]\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
+const HELP: &str = "rust-engineer verify init|add|run|sync|amend|retire|waive|history|mutate|status|cover|gaps\nrust-engineer agents\nrust-engineer doctor [--release]\nrust-engineer project start BRIEF | require ID DESCRIPTION -- PROGRAM ARGS... | status | finish | archive\nrust-engineer compare LABEL PATH LABEL PATH [LABEL PATH...]\nrust-engineer matrix URL BROWSER WIDTHxHEIGHT ...\nrust-engineer log PHASE DECISION REASON\nrust-engineer clock set SECONDS | status | clear\nrust-engineer review -- PROGRAM ARGS...\nrust-engineer panel -- PROGRAM ARGS... ::: PROGRAM ARGS...\nrust-engineer repair ATTEMPTS -- PROGRAM ARGS...\nrust-engineer watchdog INTERVAL_SECONDS -- PROGRAM ARGS...\nrust-engineer shots URL BROWSER WIDTH HEIGHT\nrust-engineer report\nrust-engineer install|uninstall --agent NAME [--home PATH]\nrust-engineer check\nrust-engineer release --harness NAME --e2e PACKAGE:TARGET\nRun from the target Cargo workspace. Repeat --harness and --e2e as needed.\ncheck: format, check, clippy, tests, doc tests.\nrelease: check + audit, deny, mutations, Kani and named integration tests.\nNo publishing, deployment or tool installation is performed.";
 
 #[derive(Debug, PartialEq, Eq)]
 enum Mode {
@@ -217,7 +218,7 @@ fn main() -> ExitCode {
             Err(error) => { eprintln!("BLOCKED: {error}"); ExitCode::FAILURE }
         };
     }
-    if matches!(args.first().map(String::as_str), Some("project" | "log" | "clock" | "review" | "watchdog" | "shots" | "compare" | "matrix")) {
+    if matches!(args.first().map(String::as_str), Some("project" | "log" | "clock" | "review" | "watchdog" | "shots" | "compare" | "matrix" | "panel" | "repair")) {
         return match env::current_dir().map_err(|e| e.to_string()).and_then(|root| workflow::dispatch(&root, &args)) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => { eprintln!("BLOCKED: {error}"); ExitCode::FAILURE }

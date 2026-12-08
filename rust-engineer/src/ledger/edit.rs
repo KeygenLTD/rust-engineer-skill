@@ -117,7 +117,7 @@ fn run(root: &Path, row: &mut Row) -> Result<bool> {
         line.strip_prefix("FAIL").is_some_and(|s| s.starts_with(char::is_whitespace) && !s.trim().is_empty()) ||
         (row.field(6) == "exhaustive" && (line == "BOUNDED" || line.starts_with("BOUNDED ")))
     });
-    let passed = out.status.success() && !fail && before == after && head(root)? == commit;
+    let passed = out.status.success() && !fail && crate::evidence::passed(&format!("{stdout}\n{stderr}")) && before == after && head(root)? == commit;
     row.fields[8] = if passed { "holds" } else { "broken" }.into();
     row.fields[9] = now()?;
     row.fields[10] = commit;

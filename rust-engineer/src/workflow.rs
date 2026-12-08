@@ -171,6 +171,8 @@ fn project(root: &Path,dir: &Path,args: &[String]) -> Result<()> {
             let mut report = format!("# Acceptance report\n\nCommit: {commit}\n\nBrief: {brief}\n\n");
             for (key,fields) in rows {
                 let log = execute(root,&dir.join("logs"),&key,&fields[1..],budget(dir)?)?;
+                let observed = format!("{}\n{}", read(&log.join("stdout.txt"))?, read(&log.join("stderr.txt"))?);
+                if !crate::evidence::passed(&observed) { return Err(format!("acceptance {key} emitted no positive test evidence")); }
                 report.push_str(&format!("- PASS {key}: {} (logs: {})\n",fields[0],log.display()));
             }
             crate::check(root)?;
@@ -272,6 +274,8 @@ pub fn dispatch(cwd:&Path,args:&[String])->Result<()> {
             println!("Gallery: {}",out.display());
             Ok(())
         }
+        "panel" => panel(&root,&dir,args),
+        "repair" => repair(&root,&dir,args),
         "compare" => compare(&root,&dir,args),
         _=>Err("invalid workflow command; run --help".into()),
     }
@@ -301,6 +305,90 @@ fn screenshot(root:&Path,dir:&Path,url:&str,browser:&str,width:u64,height:u64)->
 
 // Compare pre-existing clean Git worktrees. No branch is merged, overwritten, or created.
 // The same real acceptance command list is run for each candidate.
+// Read-only reviewer panel on a clean committed tree. The commands are trusted, not sandboxed.
+fn panel(root: &Path, dir: &Path, args: &[String]) -> Result<()> {
+    active(dir)?;
+    let argv = after_dash(args, 1)?;
+    let reviewers: Vec<_> = argv.split(|v| v == ":::").collect();
+    if reviewers.len() < 2 || reviewers.len() > 8 || reviewers.iter().any(|r| r.is_empty()) {
+        return Err("panel requires 2 to 8 commands separated by :::".into());
+    }
+    let commit = crate::git_head(root)?;
+    let mut report = format!("# Reviewer panel\n\nCommit: {commit}\n\nReview outputs are untrusted; independence and conclusions require inspection.\n");
+    let mut failed = false;
+    for (i, reviewer) in reviewers.iter().enumerate() {
+        let label = format!("reviewer-{}", i + 1);
+        match execute(root, &dir.join("logs"), &label, reviewer, budget(dir)?) {
+            Ok(log) => {
+                let body = read(&log.join("stdout.txt"))?;
+                if body.trim().is_empty() { failed = true; report.push_str(&format!("\n{label}: empty output\n")); }
+                else { report.push_str(&format!("\n## {label}\n\n{body}\n\nLogs: {}\n", log.display())); }
+            }
+            Err(e) => { failed = true; report.push_str(&format!("\n{label}: {e}\n")); }
+        }
+        if crate::git_head(root).as_deref() != Ok(commit.as_str()) {
+            return Err("reviewer modified the candidate; panel blocked".into());
+        }
+    }
+    let output = dir.join("logs").join(format!("panel-{}.md", stamp()?));
+    create(&output, report.as_bytes())?;
+    println!("{report}\nSaved: {}", output.display());
+    if failed { return Err("one or more reviewers failed".into()); }
+    Ok(())
+}
+
+// Bounded, opt-in repair loop. The selected external tool receives the failed check log directory.
+// It may edit the workspace, but must not change HEAD or the registered acceptance commands.
+// No automatic commit, push, or deployment.
+fn repair(root: &Path, dir: &Path, args: &[String]) -> Result<()> {
+    active(dir)?;
+    let attempts = number(args.get(1).ok_or("missing attempts")?, 10)?;
+    let argv = after_dash(args, 2)?;
+    let rows = requirements(dir)?;
+    if rows.is_empty() { return Err("no acceptance criteria".into()); }
+    let commit = crate::git_head(root)?;
+    let session = dir.join("logs").join(format!("repair-{}", stamp()?));
+    directory(&session)?;
+    for round in 0..=attempts {
+        if git(root, &["rev-parse", "HEAD"])? != commit {
+            return Err("repair changed HEAD; review manually".into());
+        }
+        let logs = session.join(format!("round-{round}"));
+        directory(&logs)?;
+        let mut failures = 0;
+        for (key, fields) in &rows {
+            match execute(root, &logs, key, &fields[1..], budget(dir)?) {
+                Ok(log) => {
+                    let stdout = read(&log.join("stdout.txt"))?;
+                    let stderr = read(&log.join("stderr.txt"))?;
+                    if !crate::evidence::passed(&format!("{stdout}\n{stderr}")) {
+                        failures += 1;
+                        println!("BLOCKED {key}: no positive test evidence");
+                    }
+                }
+                Err(_) => failures += 1,
+            }
+        }
+        if requirements(dir)? != rows || git(root, &["rev-parse", "HEAD"])? != commit {
+            return Err("acceptance criteria or commit changed during repair".into());
+        }
+        if failures == 0 {
+            crate::check(root)?;
+            if requirements(dir)? != rows || git(root, &["rev-parse", "HEAD"])? != commit {
+                return Err("candidate changed during final check".into());
+            }
+            println!("Acceptance and Cargo checks passed after {round} repair attempts. Changes remain uncommitted; regenerate property evidence and run finish/release separately.");
+            return Ok(());
+        }
+        if round == attempts { return Err(format!("repair budget exhausted; logs {}", session.display())); }
+        // The command receives one absolute path, not a shell-expanded prompt.
+        let mut command = argv.to_vec();
+        command.push(logs.to_str().ok_or("non-UTF-8 repair log path")?.to_owned());
+        execute(root, &session, "repair-agent", &command, budget(dir)?)?;
+    }
+    Err("repair exhausted".into())
+}
+
 fn compare(root:&Path,dir:&Path,args:&[String])->Result<()> {
     active(dir)?;
     let mut pairs=args[1..].chunks_exact(2);
@@ -325,7 +413,11 @@ fn compare(root:&Path,dir:&Path,args:&[String])->Result<()> {
         for (key,fields) in &rows {
             let result=execute(&path,&dir.join("logs"),&format!("{label}-{key}"),&fields[1..],budget(dir)?);
             match result {
-                Ok(log)=>report.push_str(&format!("- PASS {key}: {} (logs: {})\n",fields[0],log.display())),
+                Ok(log)=>{
+                    let observed = format!("{}\n{}", read(&log.join("stdout.txt"))?, read(&log.join("stderr.txt"))?);
+                    if crate::evidence::passed(&observed) { report.push_str(&format!("- PASS {key}: {} (logs: {})\n",fields[0],log.display())); }
+                    else { failed=true; report.push_str(&format!("- FAIL {key}: no positive test evidence\n")); }
+                },
                 Err(error)=>{failed=true;report.push_str(&format!("- FAIL {key}: {error}\n"));}
             }
         }

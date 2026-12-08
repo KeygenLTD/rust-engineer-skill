@@ -46,6 +46,8 @@ Ek hedefler: Kimi Code CLI, Cline, Windsurf, Roo Code, Kilo Code, Kiro CLI, JetB
 
 Proje tanımı, kabul kriterleri, karar kaydı, süre sınırı, gerçek harici denetçi komutu, süreli watchdog, Chromium ekran görüntüsü galerileri, aday worktree karşılaştırması ve oturum arşivleme için [Rust iş akışı komutları](docs/workflow.md).
 
+Ek olarak gerçek harici ajan komutuyla sınırlı otomatik düzeltme döngüsü, çoklu denetçi paneli ve sıfır testli başarıyı engelleyen kanıt kontrolü sunulur.
+
 ## Doğrulama
 
 - Cargo fmt, check, Clippy ve test.

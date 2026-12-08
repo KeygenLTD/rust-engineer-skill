@@ -27,6 +27,8 @@ fn workflow_runs_real_commands_and_preserves_requirements(){
     ok(gate(&r,&["clock","set","60"]));
     ok(gate(&r,&["clock","status"]));
     ok(gate(&r,&["review","--","git","log","-1","--oneline"]));
+    ok(gate(&r,&["panel","--","git","log","-1","--oneline",":::","git","show","--stat","HEAD"]));
+    assert!(!gate(&r,&["panel","--","git","log","-1","--oneline",":::","git","not-a-real-command"]).status.success());
     assert!(!gate(&r,&["review","--","git","not-a-real-command"]).status.success());
     assert!(!gate(&r,&["project","finish"]).status.success());
     ok(gate(&r,&["clock","clear"]));
@@ -106,4 +108,27 @@ fn compares_real_git_worktrees_without_modifying_primary() {
     assert!(output.contains("PASS value")&&output.contains("FAIL value"),"{output}");
     assert!(fs::read_to_string(r.0.join("src/lib.rs")).unwrap().contains("2+2, 4"));
     assert!(!gate(&r,&["compare","one",good.to_str().unwrap(),"two",good.to_str().unwrap()]).status.success());
+}
+
+#[cfg(unix)]
+#[test]
+fn repair_runs_real_external_command_and_retests() {
+    let path = std::env::temp_dir().join(format!("rust-repair-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&path).unwrap();
+    let r = Repo(path);
+    ok(exec(&r,"git",&["init"]));
+    fs::write(r.0.join(".gitignore"),"/target/\n").unwrap();
+    fs::write(r.0.join("Cargo.toml"),"[package]\nname = \"repair-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n").unwrap();
+    fs::create_dir(r.0.join("src")).unwrap();
+    fs::write(r.0.join("src/lib.rs"),"pub fn add(a: i32, b: i32) -> i32 {\n    a - b\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds() {\n        assert_eq!(super::add(2, 3), 5);\n    }\n}\n").unwrap();
+    ok(exec(&r,"cargo",&["generate-lockfile","--offline"]));
+    ok(exec(&r,"git",&["add","."]));
+    ok(exec(&r,"git",&["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-m","defect"]));
+    ok(gate(&r,&["project","start","Repair actual defective function"]));
+    ok(gate(&r,&["project","require","add","Addition assertion","--","cargo","test","--locked","--offline"]));
+    // Test-only deterministic external editor; production repair uses the operator's real agent.
+    let out=gate(&r,&["repair","1","--","sh","-c","test -d \"$1\" && sed -i.bak 's/a - b/a + b/' src/lib.rs && rm src/lib.rs.bak","repair-fixture"]);
+    ok(out);
+    assert!(fs::read_to_string(r.0.join("src/lib.rs")).unwrap().contains("a + b"));
+    assert!(!gate(&r,&["project","finish"]).status.success()); // no commit or ledger evidence
 }

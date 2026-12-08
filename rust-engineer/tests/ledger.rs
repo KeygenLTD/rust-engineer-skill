@@ -27,6 +27,9 @@ fn real_ledger_lifecycle() {
     ok(gate(&repo,&["verify","init"]));
     ok(gate(&repo,&["verify","add","sum","--kind","invariant","--property","Arithmetic test stays correct","--covers","src,tests","--command","cargo test --offline","--level","sampled"]));
     ok(gate(&repo,&["verify","run","sum"]));
+    ok(gate(&repo,&["verify","add","empty","--kind","invariant","--property","Empty run must not be evidence","--covers","src","--command","cargo test --offline no_such_test","--level","sampled"]));
+    assert!(!gate(&repo,&["verify","run","empty"]).status.success());
+    ok(gate(&repo,&["verify","retire","empty","--why","Remove intentional negative test case"]));
     assert!(!gate(&repo,&["verify","status"]).status.success()); // no red proof
     ok(gate(&repo,&["verify","mutate","sum","--file","src/lib.rs","--find","a + b","--replace","a - b"]));
     ok(gate(&repo,&["verify","status"]));

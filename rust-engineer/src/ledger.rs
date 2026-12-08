@@ -132,14 +132,14 @@ fn red_evidence(root: &Path, row: &Row) -> Result<()> {
     }
     let raw = fs::read_to_string(checked_path(root, &expected)?).map_err(|e| e.to_string())?.replace("\r\n", "\n");
     let parts: Vec<_> = raw.splitn(6, '\n').collect();
-    if parts.len() != 6 || !["# made by 100x verify mutate", "# made by rust-engineer verify mutate"].contains(&parts[0]) {
+    if parts.len() != 6 || parts[0] != "# made by rust-engineer verify mutate" {
         return Err("unverified or hand-written failing evidence".into());
     }
     let normalized = row.field(5).split_whitespace().collect::<Vec<_>>().join(" ");
     if parts[1] != format!("# command: {normalized}") || !parts[2].strip_prefix("# defect: ").is_some_and(|s| !s.is_empty()) || !parts[3].strip_prefix("# exit: ").is_some_and(|s| !s.is_empty()) {
         return Err("red evidence command or metadata mismatch".into());
     }
-    if parts[0] == "# made by rust-engineer verify mutate" && !parts[2].starts_with(&format!("# defect: hash={} ", row.field(4))) {
+    if !parts[2].starts_with(&format!("# defect: hash={} ", row.field(4))) {
         return Err("mutation evidence covers another revision".into());
     }
     let mut hash = sha256::Sha256::new();

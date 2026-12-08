@@ -60,6 +60,7 @@ Also supported by the native installer: Kimi Code CLI, Cline, Windsurf, Roo Code
 - Explicit mutation evidence generation in an isolated file copy and native agent skill installation/removal.
 - Standalone native CLI, skill installer, property ledger, mutation evidence and verification reporting; no JavaScript or Node.js in the current source tree.
 - Native workflow: project brief, acceptance checks, decisions, deadline, real external reviewer command, bounded watchdog, Chromium viewport galleries, real candidate comparison, reusable archived runs and finish report. [Workflow commands](docs/workflow.md).
+- Bounded repair/retest loop, explicit multi-reviewer panel, and positive-test evidence checks. [Usage](docs/workflow.md#reviewer-panel-and-bounded-repair).
 - [Feature scope and verification limits](docs/rust-migration.md).
 - Rust-specific agent instructions: [rust-engineer/skills/rust-engineer/SKILL.md](rust-skill/SKILL.md).
 

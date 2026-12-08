@@ -34,3 +34,11 @@ rust-engineer matrix http://localhost:8080 chromium 390x844 800x600 1440x900
 ```
 
 Comparison runs identical registered acceptance commands in each worktree and saves a report. It fails if any candidate fails or changes its commit/working tree. It does not create model outputs, choose a winner, or merge branches. The matrix captures actual screenshots for each size and saves a local Markdown gallery. It is not a DOM, interaction, or accessibility audit; visual inspection remains necessary.
+
+## Reviewer panel and bounded repair
+
+`rust-engineer panel -- PROGRAM ARGS... ::: PROGRAM ARGS...` runs 2–8 explicit reviewer commands sequentially against a clean commit. Each real stdout is saved; a failing/empty reviewer or modified candidate blocks the panel. The program does not judge reviewer independence or content.
+
+`rust-engineer repair 3 -- PROGRAM ARGS...` runs registered acceptance checks, calls the chosen external editor/agent after failure, appends the absolute round-log directory as its last argument, and retests, up to the selected attempt limit (1–10). Start with a clean committed workspace; review uncommitted edits before committing. It never commits, pushes or deploys. The command is trusted local code, not sandboxed; only use a real agent adapter that understands the log-directory argument. The test fixture exercises actual process/edit/retest behavior, not a live AI provider.
+
+Property runs, acceptance finish, repair and candidate comparison require a positive Cargo test summary or an explicit `PASS <assertion>` line from a trusted custom checker. A custom PASS marker is not proof by itself; inspect the checker and tests. Zero tests or empty output no longer suffice. Existing historical evidence from the previous engine must be regenerated with the native mutation command.
