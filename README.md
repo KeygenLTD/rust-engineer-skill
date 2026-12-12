@@ -2,13 +2,11 @@
 
 ![Rust Engineer Skill — native Rust verification for AI coding agents](docs/images/rust-engineer.svg)
 
-**Native Rust verification for AI coding agents. Evidence before delivery.**
+Run verification checks on Rust code written by AI coding agents. The skill guides the agent through the work, and the Rust CLI blocks delivery when required checks fail.
+
+[Install the Rust gate](#install-the-rust-gate) · [Supported agents](#ai-coding-agents) · [Share on X](https://twitter.com/intent/tweet?text=Rust%20Engineer%20Skill&url=https%3A%2F%2Fgithub.com%2FKeygenLTD%2Frust-engineer-skill) · [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgithub.com%2FKeygenLTD%2Frust-engineer-skill)
 
 [![Native Rust CI](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/rust-engineer-skill/actions/workflows/rust-engineer.yml) [![Rust 1.80+](https://img.shields.io/badge/Rust-1.80%2B-dea584)](https://www.rust-lang.org/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-
-**An agent skill for Codex, Claude Code, Cursor, Grok, OpenCode, Pi, DeepSeek Harness Desktop, DeepSeek-TUI, Hermes Agent, Google Antigravity, Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenClaw.** Turn a software request into Rust implementation, testable requirements, formal verification, mutation testing, security audits and real end-to-end evidence. The skill instructs your coding agent to perform the work; the native Rust CLI executes verification commands and blocks failed checks.
-
-A native Rust engineering toolkit maintained by Keygen LTD for reliable, evidence-driven AI-assisted software development.
 
 ## AI coding agents
 
@@ -96,3 +94,7 @@ Add real property definitions and run them before checking ledger status; an emp
 ## License
 
 MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for copyright and attribution.
+
+---
+
+Use **Star** to save this repository on GitHub. Explore [TokenBridge](https://github.com/KeygenLTD/TokenBridge) or browse [Keygen LTD projects](https://github.com/KeygenLTD).
